@@ -221,7 +221,7 @@ function settings(){
 }
 function action(key){
  const [k,v]=key.split(':'),n=Number(v);
- if(k==='close')return panel.close();
+ if(k==='close'){endIntent=null;stopVoice();return panel.close()}
  if(k==='retry')return load(true);
  if(k==='go')return go(v);
  if(k==='day'){day=n;$('.week').outerHTML=week();$('.chosen').focus({preventScroll:true});return}
@@ -262,7 +262,7 @@ document.addEventListener('click',e=>{
  if(a){e.preventDefault();go(a.hash.slice(1))}
  if(b&&!busy)action(b.dataset.act);
 });
-panel.addEventListener('close',()=>{editing=false;endIntent=null;stopVoice()});
+panel.addEventListener('close',()=>{if(panel.open)return;editing=false;endIntent=null;stopVoice()});
 document.addEventListener('keydown',e=>{
  if(e.altKey&&e.code==='KeyM'&&state){e.preventDefault();if(!panel.open)action('voice');if($('[data-act=listen]'))action('listen')}
 });

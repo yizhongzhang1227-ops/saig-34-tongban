@@ -17,6 +17,7 @@ function speak(text){
  synth.speak(msg);
 }
 function handleVoice(text){
+ stopVoice();
  const phrase=text.replace(/[\s，。,.！!]/g,'');
  const key=Object.hasOwn(commands,phrase)?commands[phrase]:null;
  if(!key)return notify('没有听清，请使用列表里的完整口令。');
@@ -25,9 +26,9 @@ function handleVoice(text){
   return action('confirmEnd');
  }
  if(key==='confirmEnd')return notify('请先选择结束上岗。');
- if(panel.open)panel.close();
+ if(panel.open&&key!=='finish')panel.close();
  if(key==='big'&&big===(phrase==='打开大字'))return notify('已经是这个字号。');
- if(['pause','resume','start','finish'].includes(key)&&page!=='home')go('home');
+ if(['pause','resume','start'].includes(key)&&page!=='home')go('home');
  action(key);
 }
 async function listen(){
@@ -62,6 +63,7 @@ async function listen(){
   show('请允许麦克风访问，准备开始。');
   ctx=new AudioContext({sampleRate:16000});
   await ctx.resume();
+  if(session!==voiceRun||!panel.open)return cleanup();
   recorder=cleanup;
   stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true},video:false});
   if(session!==voiceRun||!panel.open)return cleanup();
@@ -91,7 +93,7 @@ function voiceAction(k,v){
   <p><label for="phrase">输入或使用系统听写</label></p><div class="inputRow"><input id="phrase" autocomplete="off" maxlength="20" placeholder="例如，去培训">${btn('runvoice','执行','','primary')}</div>
   <p>按 Alt + M 收音，或点选以下口令</p><div class="cmds">${Object.keys(commands).filter(t=>t!=='确认结束').map(t=>btn('command:'+t,t,'','line')).join('')}</div>
   <small>仅完整口令会执行。选择“结束上岗”后，请再次确认。识别可能有误，请核对屏幕提示。</small>`);
-  $('#phrase').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)action('runvoice')};return;
+  $('#phrase').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();action('runvoice')}};return;
  }
  if(k==='stop'){stopVoice();return notify('已停止本次识别。')}
  if(k==='command'||k==='runvoice')return handleVoice(v||$('#phrase').value);
