@@ -15,7 +15,7 @@ import pairing
 import service
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.1.1'
+VERSION = '1.2.0'
 quota = insights.Quota()
 recognize = None
 if os.environ.get('TONGBAN_SPEECH') or (ROOT/'models/vosk/libvosk.dyld').is_file():

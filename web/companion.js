@@ -60,8 +60,64 @@ const themeButton = () =>
     "appearance",
     'aria-label="外观"',
   );
+// Some hardware keyboards deliver down/up without text straight after a dialog.
+// Recover just that editable key on release, never a shortcut or IME composition.
+function guardHardwareEntry(input, allowed) {
+  let pending = null;
+  const cancel = () => {
+    pending = null;
+  };
+  for (const event of [
+    "input",
+    "blur",
+    "compositionstart",
+    "paste",
+    "beforeinput",
+  ])
+    input.addEventListener(event, cancel);
+  input.addEventListener("keydown", (e) => {
+    cancel();
+    if (
+      e.repeat ||
+      e.defaultPrevented ||
+      e.isComposing ||
+      e.keyCode === 229 ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      !allowed.test(e.key) ||
+      input.readOnly
+    )
+      return;
+    pending = {
+      key: e.key,
+      start: input.selectionStart,
+      end: input.selectionEnd,
+    };
+  });
+  input.addEventListener("keyup", (e) => {
+    const missed = pending;
+    cancel();
+    if (
+      !missed ||
+      e.defaultPrevented ||
+      e.isComposing ||
+      e.keyCode === 229 ||
+      e.key !== missed.key ||
+      document.activeElement !== input ||
+      input.readOnly ||
+      input.selectionStart !== missed.start ||
+      input.selectionEnd !== missed.end ||
+      (missed.start === missed.end && input.value.length >= input.maxLength)
+    )
+      return;
+    input.setRangeText(missed.key, missed.start, missed.end, "end");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
 function showPairForm(message = "") {
   if (!phone) return;
+  resetShortcuts();
   if ($("#pairNumber")) {
     if (message) $("#joinError").textContent = message;
     return;
@@ -80,6 +136,7 @@ function showPairForm(message = "") {
     <input id="pairNumber" type="text" aria-describedby="pairHelp joinError" autocomplete="one-time-code" inputmode="numeric" required pattern="[0-9]{8}" maxlength="20" placeholder="可粘贴或直接输入">
     <p id="joinError" role="alert"></p>
     <button class="primary" id="joinNow" type="submit">${icon("Laptop")}配对并进入</button></form>
+    <small id="quickHelp">外接键盘按回车配对，进入后可用快捷口令。随时点「键盘」收起。</small>
     <details id="keypad"><summary>键盘没弹出？点这里用数字键</summary>
     <div class="padGrid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "清空", 0, "退格"].map((x) => '<button type="button" data-digit="' + x + '">' + x + "</button>").join("")}</div></details>
     <small>同一可信 Wi-Fi · HTTP 未加密。请勿输入真实身份信息。</small></div></section>`;
@@ -88,7 +145,8 @@ function showPairForm(message = "") {
     submit = $("#joinNow"),
     notice = $("#joinError");
   notice.textContent = message;
-  let composing = false;
+  let composing = false,
+    keyboardEntry = false;
   function normalizeCode() {
     if (composing) return;
     const before = number.value,
@@ -106,6 +164,7 @@ function showPairForm(message = "") {
     number.focus({ preventScroll: true });
   }
   number.autofocus = true;
+  guardHardwareEntry(number, /^[0-9]$/);
   $("#focusCode").onclick = () => {
     place();
     number.select();
@@ -128,6 +187,7 @@ function showPairForm(message = "") {
     )
       return;
     e.preventDefault();
+    keyboardEntry = true;
     form.requestSubmit();
   });
   $("#keypad").addEventListener("click", (e) => {
@@ -161,6 +221,7 @@ function showPairForm(message = "") {
         sessionStorage.setItem("tb34.ticket", data.token);
         sessionStorage.setItem("tb34.room", data.room);
       } catch {}
+      if (keyboardEntry) setQuick(true, true);
       setRoom(data.room);
       number.value = "";
       page = "home";
@@ -502,6 +563,8 @@ async function guideAction(k, v) {
       : "暂时无法连接，请核对本机记录并重试。";
     btnAsk.disabled = !sending;
   } finally {
+    if (panel.open && box.isConnected && $("#dialogBar"))
+      shortcutHint($("#dialogBar"));
     if (box.serial === sequence) {
       box.dataset.sending = "no";
       box

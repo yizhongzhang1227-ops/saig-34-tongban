@@ -130,6 +130,7 @@ function notify(t) {
 function modal(name, body) {
   panel.innerHTML = `<div class="between"><h2 id="dialogName">${name}</h2>${btn("close", "", "X", "square", 'aria-label="关闭"')}</div>${body}<div id="panelStatus" role="status" aria-atomic="true"></div>`;
   if (!panel.open) panel.showModal();
+  mountShortcut();
 }
 function confirmBox(title, text, yes, action) {
   modal(
@@ -147,7 +148,7 @@ function header() {
    )
    .join("")}</nav>
  <div class="tools">${btn("big", '<span aria-hidden="true" class="aa">A<span>A</span></span>大字', "", "", 'aria-pressed="' + big + '"')}
- ${btn("read", "朗读", "Volume2")}${btn("voice", "语音", "Mic", "speak")}${themeButton()}</div>
+ ${btn("read", "朗读", "Volume2")}${btn("voice", "语音", "Mic", "speak")}${themeButton()}${phone ? btn("keys", '<span aria-hidden="true">⌨</span>键盘', "", "keys-toggle", 'aria-pressed="' + quickMode + '" aria-label="键盘快捷口令"') : ""}</div>
  <button class="profile" data-act="${phone ? "deviceInfo" : "user"}" aria-label="${phone ? "手机配对详情" : "切换虚构员工"}，当前${me().name}"><span class="avatar">${me().name[1]}</span><b>${me().name}</b>${icon("ChevronDown", 16)}</button>
  </div>`;
   $("#footer").innerHTML =
@@ -392,8 +393,10 @@ function render(focus = false) {
       ? `<section class="card"><p>本周已结束。请先导出工时，再进入下一周。</p>${btn("newWeek", "开启新周期", "CalendarPlus", "primary")}</section>`
       : "");
   document.title = navs[page][1] + " · 同班";
+  mountShortcut();
   if (focus) {
-    $("h1").focus({ preventScroll: true });
+    if (!quickMode || document.activeElement !== $("#quickBarText"))
+      $("h1").focus({ preventScroll: true });
     scrollTo(0, 0);
   }
 }
@@ -459,6 +462,7 @@ async function update(action, extra = {}, message = "", target = "") {
       return;
     }
     if (!res.ok) {
+      restoreBar = false;
       if (action === "train" && $("#feedback"))
         $("#feedback").textContent = data.error;
       else notify(data.error);
@@ -497,13 +501,16 @@ async function update(action, extra = {}, message = "", target = "") {
         (oldFocus && document.querySelector('[data-act="' + oldFocus + '"]')) ||
         document.querySelector('[data-act="' + fallback + '"]') ||
         $("h1");
-      el.focus({ preventScroll: true });
+      if (!quickMode || document.activeElement !== $("#quickBarText"))
+        el.focus({ preventScroll: true });
     }
     if (message) notify(message);
   } catch {
     notify("操作结果未确认，请刷新后核对记录。");
   } finally {
     busy = false;
+    if (quickMode && document.activeElement?.matches("[data-act],h1"))
+      restoreInput();
   }
 }
 function settings() {
@@ -537,6 +544,7 @@ function action(key) {
     return pairAction(k);
   if (["advisor", "topic", "ask", "match", "readAnswer"].includes(k))
     return guideAction(k, v);
+  if (k === "keys") return setQuick(!quickMode, !quickMode);
   if (k === "retry") return load(true);
   if (k === "go") return go(v);
   if (k === "day") {
@@ -708,6 +716,8 @@ panel.addEventListener("close", () => {
   endIntent = null;
   stopVoice();
   if ($("#pairSecret")) $("#pairSecret").textContent = "";
+  $("#dialogBar")?.remove();
+  if (quickMode && state) mountShortcut();
 });
 document.addEventListener("keydown", (e) => {
   if (

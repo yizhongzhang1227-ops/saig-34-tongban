@@ -404,3 +404,93 @@ dialog > .between:first-child {
     margin: 8px 0;
   }
 }
+#quickBar {
+  width: min(1180px, 92%);
+  margin: 12px auto -6px;
+}
+.shortcut {
+  border-radius: 16px;
+  background: var(--soft);
+  color: var(--green);
+  padding: 11px 13px;
+}
+.keyRow {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.keyRow label {
+  font-weight: bold;
+  font-size: 0.92rem;
+}
+.keyRow input {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line);
+  padding: 7px 9px;
+  color: var(--text);
+  background: var(--card);
+  font-size: max(16px, 1rem);
+}
+.keyRow button {
+  background: var(--primary);
+  color: white;
+  padding: 8px 13px;
+}
+.shortcut small {
+  font-size: 0.82rem;
+  margin-top: 7px;
+  color: inherit;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#dialogBar {
+  margin: 9px 0;
+}
+#quickHelp {
+  display: block;
+  margin: 9px 0;
+  color: var(--sub);
+}
+#bar .keys-toggle {
+  padding: 6px 8px;
+  gap: 3px;
+}
+@media (max-width: 480px) {
+  #bar .keys-toggle {
+    padding: 4px;
+  }
+  html[data-phone] .top {
+    column-gap: 3px;
+  }
+  html[data-phone] .tools {
+    gap: 1px;
+  }
+  html[data-phone] .tools button {
+    font-size: 0.78rem;
+    padding-inline: 4px;
+    min-width: 32px;
+  }
+  .shortcut {
+    padding: 10px;
+  }
+  .big .keyRow {
+    flex-wrap: wrap;
+  }
+  .big .keyRow label {
+    width: 100%;
+  }
+  .big .keyRow input {
+    min-width: 100px;
+  }
+}
+@media (max-width: 355px) {
+  html[data-phone] .profile {
+    display: none;
+  }
+  html[data-phone] .tools button {
+    min-width: 30px;
+  }
+}
