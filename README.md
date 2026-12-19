@@ -54,3 +54,9 @@ SAIG 2026 · T06 #34 助残机器人咖啡厅远程上岗排班
 可选浏览器回归使用 Node 24、Playwright 1.62.1 与 axe-core 4.14.1。在临时目录安装并设置 NODE_PATH 指向安装目录的 node_modules，安装 Playwright Chromium。单独终端以 `TONGBAN_DB="$(mktemp -d)/test.sqlite" python3 server.py --port 19338` 启动全新的隔离服务，在项目目录执行 `TONGBAN_TEST=isolated node tests/browser.cjs`。该脚本只针对 19338 的新库，包含新建演练和改班。运行测试时不要指向现有数据。详见 [验收记录](docs/验收记录.md)。
 
 可选手机双端复跑使用同一组开发依赖。连接可信 Wi-Fi，单独在新测试目录启动 `TONGBAN_OFFLINE=1 TONGBAN_DB="$(mktemp -d)/phone.sqlite" python3 server.py --port 19336 --phone-port 19346`，另一个终端在项目目录执行 `TONGBAN_TEST=isolated node tests/two_views.cjs`。它使用两个隔离的浏览器上下文，自动配对、培训、打卡、退出与复核，禁止连接真实模型和现有演练数据。
+
+## SAIG 文本模型配置
+
+本项目默认使用赛事提供的 DeepSeek V4.1 Flash 1214（请求标识 `deepseek-v4.1-flash-1214`）。服务器可从启动进程的环境变量 `SAIG_API_KEY` 读取凭据，通过固定的 [SAIG 对话接口](https://llm.markyin.com/v1/chat/completions) 请求模型，核对返回型号。仅传预设任务和无身份状态，不发送本人姓名、排班原表或凭证。
+
+本机已有 Harness 赛事通道仍可用。TONGBAN_OFFLINE 设为 `1` 可停用联网推理。请勿把密钥填进网页、提交到 Git 或放进测试文件。没有凭据、通道不可用或返回内容未通过校验时沿用原有本地功能。

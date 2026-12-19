@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import saig_chat
 import re
 import stat
 import subprocess
@@ -48,7 +49,11 @@ _UNITS = re.compile(r'(\d+(?:[.:/]\d+)*)\s*(小时|分钟|秒|元|班|岗|天|�
 
 def available():
     """仅检查可执行通道是否存在，不触网、不检查或复制密钥。"""
-    if os.environ.get('TONGBAN_OFFLINE') == '1' or not hasattr(os, 'getuid'):
+    if os.environ.get('TONGBAN_OFFLINE') == '1':
+        return False
+    if saig_chat.configured():
+        return True
+    if not hasattr(os, 'getuid'):
         return False
     try:
         for path in (BRIDGE, BRIDGE.parent):
@@ -67,6 +72,11 @@ def _request(role, task, facts):
                 temperature=0.1, max_tokens=900,
                 messages=[dict(role='system', content=_POLICY),
                           dict(role='user', content=json.dumps(user, ensure_ascii=False))])
+    if saig_chat.configured():
+        answer = saig_chat.complete(json.dumps(body, ensure_ascii=False).encode(), timeout=_TIMEOUT)
+        if len(answer.encode()) > 8192:
+            raise ValueError()
+        return answer
     # 无 shell 调用。仅通过标准输入传递事实，桥接层自行读取凭据并验证 TLS。
     proc = subprocess.run([str(HOST), str(BRIDGE)], check=True, timeout=_TIMEOUT,
                           input=json.dumps(body, ensure_ascii=False).encode(),
