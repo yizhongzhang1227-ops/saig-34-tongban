@@ -1,0 +1,35 @@
+同班　实体 iPhone Safari 与独立测试账本　2026-12-19
+
+下列用演练时钟，服务端按毫秒累计。
+2026-12-19T09:04:24.137　培训打卡
+2026-12-19T09:04:30.726　培训打卡
+2026-12-19T09:04:35.486　上岗
+2026-12-19T09:04:41.349　暂停
+2026-12-19T09:04:59.607　继续
+2026-12-19T09:05:11.509　下岗结算
+2026-12-19T09:05:34.562　核对通过
+工作区间时长（毫秒） [5863, 11902]
+暂停 18258 毫秒，有效合计 17765 毫秒，示例核算 18 分。实测没有快进，均为虚构数据。
+
+下列用系统时间。仅摘录来自另一台设备，且浏览器标识为 iPhone 的请求。字段为时间、客户端是否来自非本机地址、设备类别、方法、路径、HTTP 状态、助手来源（如有）。无请求体、凭据或 IP。400 为故意答错的培训题。
+16:24:08 True iPhone GET / 200
+16:25:16 True iPhone GET / 200
+16:25:43 True iPhone GET / 200
+16:26:48 True iPhone POST /api/pair 200
+16:27:43 True iPhone GET / 200
+16:28:09 True iPhone GET / 200
+16:29:00 True iPhone GET / 200
+16:29:23 True iPhone POST /api/pair 200
+16:29:33 True iPhone POST /api/guide 200
+16:29:44 True iPhone POST /api/guide 200 local
+16:29:56 True iPhone POST /api/guide 200
+16:29:57 True iPhone POST /api/guide 200
+16:30:06 True iPhone POST /api/guide 200 model
+16:30:24 True iPhone POST /api/state 400
+16:30:25 True iPhone POST /api/state 200
+16:30:31 True iPhone POST /api/state 200
+16:30:36 True iPhone POST /api/state 200
+16:30:42 True iPhone POST /api/state 200
+16:30:54 True iPhone GET / 200
+16:31:00 True iPhone POST /api/state 200
+16:31:12 True iPhone POST /api/state 200
