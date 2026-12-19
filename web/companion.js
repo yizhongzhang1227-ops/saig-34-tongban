@@ -1,42 +1,69 @@
 "use strict";
 const phone = document.documentElement.dataset.phone === "true";
-let handsetTicket="", handsetRoom="demo", connecting=false;
-if(phone){
-  try{
-    handsetTicket=sessionStorage.getItem("tb34.ticket")||"";
-    handsetRoom=sessionStorage.getItem("tb34.room")==="system"?"system":"demo";
-  }catch{}
+let handsetTicket = "",
+  handsetRoom = "demo",
+  connecting = false;
+if (phone) {
+  try {
+    handsetTicket = sessionStorage.getItem("tb34.ticket") || "";
+    handsetRoom =
+      sessionStorage.getItem("tb34.room") === "system" ? "system" : "demo";
+  } catch {}
 }
-function resetTicket(){
-  try{sessionStorage.removeItem("tb34.ticket");sessionStorage.removeItem("tb34.room")}catch{}
-  handsetTicket="";
-  handsetRoom="demo";
+function resetTicket() {
+  try {
+    sessionStorage.removeItem("tb34.ticket");
+    sessionStorage.removeItem("tb34.room");
+  } catch {}
+  handsetTicket = "";
+  handsetRoom = "demo";
 }
-async function requestAPI(path,opts={}){
-  const headers={...opts.headers};
-  if(phone&&handsetTicket)headers["X-Device"]=handsetTicket;
-  const res=await fetch(path,{...opts,headers,cache:"no-store",redirect:"error"});
-  if(phone&&res.status===401){
-    resetTicket();window.speechSynthesis?.cancel();
-    state=null;panel.close();showPairForm("配对已失效，请向电脑重新获取配对码。");
+async function requestAPI(path, opts = {}) {
+  const headers = { ...opts.headers };
+  if (phone && handsetTicket) headers["X-Device"] = handsetTicket;
+  const res = await fetch(path, {
+    ...opts,
+    headers,
+    cache: "no-store",
+    redirect: "error",
+  });
+  if (phone && res.status === 401) {
+    resetTicket();
+    window.speechSynthesis?.cancel();
+    state = null;
+    panel.close();
+    showPairForm("配对已失效，请向电脑重新获取配对码。");
     throw Error("unpaired");
   }
   return res;
 }
-async function postJson(path,obj,timeout=8000){
- const res=await requestAPI(path,{method:"POST",headers:{"Content-Type":"application/json","X-Tongban":"34"},signal:AbortSignal.timeout(timeout),body:JSON.stringify(obj)});
- const data=await res.json();
- if(!res.ok)throw new Error(data.error||"请求失败，请稍后再试。");
- return data;
+async function postJson(path, obj, timeout = 8000) {
+  const res = await requestAPI(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Tongban": "34" },
+    signal: AbortSignal.timeout(timeout),
+    body: JSON.stringify(obj),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "请求失败，请稍后再试。");
+  return data;
 }
-const themeButton=()=>btn("theme",'<span>外观</span>',"Palette","appearance",'aria-label="外观"');
-function showPairForm(message=""){
-  if(!phone)return;
-  $("#bar").innerHTML=`<div class="wrap between joinBar"><a class="brand" href="/"><img src="/mark.svg" width="41" alt="">同班</a><div class="row">${btn("big","大字","","","aria-pressed="+big)}${themeButton()}</div></div>`;
-  $("#footer").innerHTML="";
-  $("#notice").textContent="";
-  document.title="配对手机 · 同班";
-  main.innerHTML=`<section class="join card">
+const themeButton = () =>
+  btn(
+    "theme",
+    "<span>外观</span>",
+    "Palette",
+    "appearance",
+    'aria-label="外观"',
+  );
+function showPairForm(message = "") {
+  if (!phone) return;
+  $("#bar").innerHTML =
+    `<div class="wrap between joinBar"><a class="brand" href="/"><img src="/mark.svg" width="41" alt="">同班</a><div class="row">${btn("big", "大字", "", "", "aria-pressed=" + big)}${themeButton()}</div></div>`;
+  $("#footer").innerHTML = "";
+  $("#notice").textContent = "";
+  document.title = "配对手机 · 同班";
+  main.innerHTML = `<section class="join card">
     <div class="joinArt"><img src="/cafe.svg" alt=""></div>
     <div class="joinContent">${pill("员工端 · 本地网络")}<h1>连接咖啡厅</h1>
     <p>在电脑上选好员工，点「手机扫码」生成一次性配对码。</p>
@@ -44,59 +71,254 @@ function showPairForm(message=""){
     <input id="pairNumber" inputmode="numeric" autocomplete="off" maxlength="8" required pattern="[0-9]{8}" placeholder="输入电脑显示的数字">
     <button class="primary" type="submit">${icon("Laptop")}配对并进入</button></form>
     <p id="joinError" role="alert"></p><small>只在可信的同一 Wi-Fi 下使用。此演示通过局域网 HTTP 连接，请勿输入真实个人信息。</small></div></section>`;
-  $("#joinError").textContent=message;
-  $("#pairForm").onsubmit=async e=>{
-    e.preventDefault();if(connecting)return;connecting=true;
-    try{
-      const data=await postJson("/api/pair",{code:$("#pairNumber").value.trim()});
-      handsetTicket=data.token;
-      try{sessionStorage.setItem("tb34.ticket",data.token);sessionStorage.setItem("tb34.room",data.room)}catch{}
+  $("#joinError").textContent = message;
+  $("#pairForm").onsubmit = async (e) => {
+    e.preventDefault();
+    if (connecting) return;
+    connecting = true;
+    try {
+      const data = await postJson("/api/pair", {
+        code: $("#pairNumber").value.trim(),
+      });
+      handsetTicket = data.token;
+      try {
+        sessionStorage.setItem("tb34.ticket", data.token);
+        sessionStorage.setItem("tb34.room", data.room);
+      } catch {}
       setRoom(data.room);
-      $("#pairNumber").value="";
-      page="home";day=-1;
-      history.replaceState(null,"","/#home");
+      $("#pairNumber").value = "";
+      page = "home";
+      day = -1;
+      history.replaceState(null, "", "/#home");
       await load(true);
-    }catch(error){if($("#joinError"))$("#joinError").textContent=error.message}
-    finally{connecting=false}
+    } catch (error) {
+      if ($("#joinError")) $("#joinError").textContent = error.message;
+    } finally {
+      connecting = false;
+    }
   };
 }
-async function devices(){
-  modal("手机扫码",'<div id="deviceBox"><p>正在检查本机入口…</p></div>');
-  const box=$("#deviceBox");
-  try{
-    const res=await requestAPI("/api/devices");
-    if(!res.ok)throw Error();
-    const data=await res.json();
-    if(!panel.open||!box.isConnected)return;
-    if(!data.url){box.innerHTML='<p>当前没有可用手机入口。请检查电脑的 Wi-Fi 和手机端口，连接可信私网后重启同班。</p>';return}
-    box.innerHTML=`<p>让手机连接同一 Wi-Fi 后扫码，再输入一次性配对码。</p>
+async function devices() {
+  modal("手机扫码", '<div id="deviceBox"><p>正在检查本机入口…</p></div>');
+  const box = $("#deviceBox");
+  try {
+    const res = await requestAPI("/api/devices");
+    if (!res.ok) throw Error();
+    const data = await res.json();
+    if (!panel.open || !box.isConnected) return;
+    if (!data.url) {
+      box.innerHTML =
+        "<p>当前没有可用手机入口。请检查电脑的 Wi-Fi 和手机端口，连接可信私网后重启同班。</p>";
+      return;
+    }
+    box.innerHTML = `<p>让手机连接同一 Wi-Fi 后扫码，再输入一次性配对码。</p>
     <div class="qrBlock"><canvas id="pairQr" role="img" aria-label="手机入口二维码"></canvas><a id="lanAddress" target="_blank" rel="noreferrer"></a></div>
-    <div class="pairMeta"><b>${me().name} · ${demo?"演练时间":"系统时间"}</b>${pill("只开放本人工作台")}</div>
-    <div id="pairSecret" role="status"></div><div class="row">${btn("issue","生成配对码","Laptop","primary")}${btn("revoke","撤销全部配对","X","line")}</div>
+    <div class="pairMeta"><b>${me().name} · ${demo ? "演练时间" : "系统时间"}</b>${pill("只开放本人工作台")}</div>
+    <div id="pairSecret" role="status"></div><div class="row">${btn("issue", "生成配对码", "Laptop", "primary")}${btn("revoke", "撤销全部配对", "X", "line")}</div>
     <p><span id="connections"></span> · 码限用一次，5 分钟内有效。会话 2 小时后失效。</p>
     <small>二维码只含网址。仅在可信同网演示，HTTP 未加密。管理、全店快进和切换身份仅在电脑上使用。</small>`;
-    renderQR($("#pairQr"),data.url);
-    $("#lanAddress").textContent=data.url;$("#lanAddress").href=data.url;
-    $("#connections").textContent="已配对 "+data.count+" 台";
-  }catch{box.textContent="暂时无法读取手机入口，请确认本机服务已更新并启动。"}
-}
-async function pairAction(key){
-  if(key==="devices")return devices();
-  if(key==="disconnect"){
-    try{await postJson("/api/logout",{})}catch{}
-    resetTicket();location.replace("/");return;
+    renderQR($("#pairQr"), data.url);
+    $("#lanAddress").textContent = data.url;
+    $("#lanAddress").href = data.url;
+    $("#connections").textContent = "已配对 " + data.count + " 台";
+  } catch {
+    box.textContent = "暂时无法读取手机入口，请确认本机服务已更新并启动。";
   }
-  if(key==="deviceInfo")return modal("手机工作台",`<p>已绑定 ${me().name} · ${demo?"演练时间":"系统时间"}。更换员工需重新配对。退出不会停止上岗计时。</p>${btn("disconnect","退出此手机","X","line")}`);
-  if(key==="revoke")return confirmBox("撤销全部配对？","所有已连手机会失去访问权，未使用的配对码也会作废。工时继续记录。","确认撤销","revokeNow");
-  if(key==="issue"||key==="revokeNow"){
-    try{
-      const data=await postJson("/api/devices?room="+room,{action:key==="issue"?"issue":"revoke",id:user});
-      if(key==="revokeNow"){panel.close();return notify("已撤销全部手机配对。")}
-      if($("#pairSecret")&&panel.open){
-        $("#pairSecret").textContent=data.code;
-        $('[data-act="issue"]').textContent="换一个码";
-        $("#connections").textContent="已配对 "+data.count+" 台";
+}
+async function pairAction(key) {
+  if (key === "devices") return devices();
+  if (key === "disconnect") {
+    try {
+      await postJson("/api/logout", {});
+    } catch {}
+    resetTicket();
+    location.replace("/");
+    return;
+  }
+  if (key === "deviceInfo")
+    return modal(
+      "手机工作台",
+      `<p>已绑定 ${me().name} · ${demo ? "演练时间" : "系统时间"}。更换员工需重新配对。退出不会停止上岗计时。</p>${btn("disconnect", "退出此手机", "X", "line")}`,
+    );
+  if (key === "revoke")
+    return confirmBox(
+      "撤销全部配对？",
+      "所有已连手机会失去访问权，未使用的配对码也会作废。工时继续记录。",
+      "确认撤销",
+      "revokeNow",
+    );
+  if (key === "issue" || key === "revokeNow") {
+    try {
+      const data = await postJson("/api/devices?room=" + room, {
+        action: key === "issue" ? "issue" : "revoke",
+        id: user,
+      });
+      if (key === "revokeNow") {
+        panel.close();
+        return notify("已撤销全部手机配对。");
       }
-    }catch{notify("暂时无法更新配对，请稍后重试。")}
+      if ($("#pairSecret") && panel.open) {
+        $("#pairSecret").textContent = data.code;
+        $('[data-act="issue"]').textContent = "换一个码";
+        $("#connections").textContent = "已配对 " + data.count + " 台";
+      }
+    } catch {
+      notify("暂时无法更新配对，请稍后重试。");
+    }
+  }
+}
+
+const questions = {
+  employee: {
+    shift: [
+      "我的下一班怎么准备？",
+      "CalendarClock",
+      /班|时间|上岗|岗位|工作|几时|几点/,
+    ],
+    training: [
+      "培训还要做什么？",
+      "GraduationCap",
+      /培训|打卡|课程|学习|设备|画面/,
+    ],
+    hours: [
+      "我的工时怎么算？",
+      "Wallet",
+      /工时|结算|薪|钱|休息|计时|工资|收入/,
+    ],
+  },
+  admin: {
+    coverage: [
+      "哪些岗位需要补位？",
+      "CalendarRange",
+      /缺|岗位|补位|覆盖|缺口|排班|换班/,
+    ],
+    fairness: [
+      "大家的班次均衡吗？",
+      "Users",
+      /均衡|上限|分布|公平|每人|几个班|人均/,
+    ],
+    review: [
+      "还有哪些工时待核对？",
+      "ClipboardCheck",
+      /复核|工时|核对|结算|审核|薪/,
+    ],
+  },
+};
+function openGuide() {
+  const role = page === "admin" ? "admin" : "employee";
+  const list = questions[role];
+  const first =
+    role === "admin"
+      ? tab === "paylog"
+        ? "review"
+        : "coverage"
+      : page === "train"
+        ? "training"
+        : page === "pay"
+          ? "hours"
+          : "shift";
+  modal(
+    "大模型助手",
+    `<div id="guide" data-role="${role}">
+ <div class="between modelLine">${pill(role === "admin" ? "管理端 · 只读" : "员工端 · 只读")}<b>DeepSeek V4.1 Flash 1214 [9]</b></div>
+ <div class="topicList">${Object.entries(list)
+   .map(([k, [title, ic]]) =>
+     btn("topic:" + k, title, ic, "", "aria-pressed=false"),
+   )
+   .join("")}</div>
+ <details class="askLocal"><summary>用自己的话选问题</summary>
+ <label for="findTopic">原句仅用于本页匹配，不会发送。</label>
+ <div class="inputRow"><input maxlength="100" id="findTopic" placeholder="${role === "admin" ? "例如，还有多少工时待审核" : "例如，我几点上班"}">${btn("match", "匹配", "", "line")}</div></details>
+ <div id="snapshot"><b>本机记录</b><p id="facts"></p></div>
+ <small class="networkTip"></small>
+ <div class="guideActions">${btn("ask", "发送摘要并解读", "Sparkles", "primary", "disabled")}</div>
+ <div id="guideResult" role="status" aria-live="polite" aria-atomic="true"></div>
+ </div>`,
+  );
+  $("#findTopic").onkeydown = (e) => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      guideAction("match");
+    }
+  };
+  return guideAction("topic", first);
+}
+async function guideAction(k, v) {
+  if (k === "advisor") return openGuide();
+  const box = $("#guide");
+  if (!panel.open || !box) return;
+  if (k === "readAnswer") return speak($("#advice").textContent);
+  const role = box.dataset.role,
+    input = $("#findTopic");
+  if (k === "match") {
+    const match = Object.entries(questions[role])
+      .reverse()
+      .find(([key, item]) => item[2].test(input.value));
+    if (!match) return notify("目前支持上面三个问题，请选择一个。");
+    input.value = "";
+    box.querySelector("details").open = false;
+    return guideAction("topic", match[0]);
+  }
+  if (k === "topic") box.dataset.topic = v;
+  const topic = box.dataset.topic,
+    sending = k === "ask",
+    answer = $("#guideResult"),
+    btnAsk = box.querySelector("[data-act=ask]");
+  if (!Object.hasOwn(questions[role], topic) || box.dataset.sending === "yes")
+    return;
+  box.dataset.sending = sending ? "yes" : "no";
+  box.querySelectorAll(".topicList button").forEach((el) => {
+    el.setAttribute("aria-pressed", el.dataset.act === "topic:" + topic);
+    el.disabled = sending;
+  });
+  btnAsk.disabled = true;
+  const sequence = (box.serial = (box.serial || 0) + 1);
+  if (!sending) {
+    $("#facts").textContent = "正在读取本机记录…";
+    box.querySelector(".networkTip").textContent = "";
+  }
+  answer.textContent = sending
+    ? "正在向赛事通道请求解读，原始记录不会被修改…"
+    : "";
+  try {
+    const data = await postJson(
+      "/api/guide?room=" + room,
+      { role, id: user, topic, rev: state.rev, send: sending },
+      16500,
+    );
+    if (!box.isConnected || !panel.open || box.serial !== sequence) return;
+    $("#facts").textContent = data.facts;
+    box.querySelector(".networkTip").textContent = data.ready
+      ? "点击后仅发送角色、固定问题与上方虚构摘要至赛事通道。不会发送姓名、原始提问、录音、配对码或整份班表。"
+      : "本机未启用赛事通道，将使用本地规则，不会联网。";
+    btnAsk.textContent = data.ready
+      ? sending
+        ? "重新解读"
+        : "发送摘要并解读"
+      : "查看本地建议";
+    if (sending) {
+      const model = data.source === "model";
+      answer.innerHTML = `<div class="between">${pill(model ? "模型回复" : "本地规则", model ? "" : "warm")}${btn("readAnswer", "朗读回答", "Volume2", "link")}</div><p id="advice"></p><small id="modelSource"></small>`;
+      $("#advice").textContent = data.text;
+      $("#modelSource").textContent = model
+        ? data.model + " · 仅供参考，以本机记录为准。"
+        : data.reason + " 已改用本地事实与规则。";
+      answer.scrollIntoView({ block: "nearest" });
+    }
+    btnAsk.disabled = false;
+  } catch (e) {
+    if (!box.isConnected || box.serial !== sequence) return;
+    if (!sending) $("#facts").textContent = "请刷新后重试。";
+    answer.textContent = e.message.includes("记录")
+      ? e.message
+      : "暂时无法连接，请核对本机记录并重试。";
+    btnAsk.disabled = !sending;
+  } finally {
+    if (box.serial === sequence) {
+      box.dataset.sending = "no";
+      box
+        .querySelectorAll(".topicList button")
+        .forEach((el) => (el.disabled = false));
+    }
   }
 }

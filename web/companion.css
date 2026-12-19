@@ -1,60 +1,310 @@
-.tools .appearance span{display:inline}
-.tools .appearance{color:var(--green);font-weight:700;background:var(--hover)}
-.quick,.pairMeta,.joinBar{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-.quick button{min-height:48px;border-radius:14px;font-size:.94rem;padding:10px 15px}
-.quick .askBtn{background:var(--primary);color:#fff}
-.quick .askBtn:hover{background:#206648;color:white}
-.askBtn svg{color:#ffdf91}
-.deviceBtn{color:var(--green);border:1px solid var(--line);background:var(--card)}
-.quick .clock{font-size:.9rem}
-.joinBar{padding:16px 0}
-.join{margin:5vh auto;max-width:480px;padding:0}
-.joinArt{background:#104b3a;height:184px;display:flex;justify-content:center}
-.joinArt img{height:100%}
-.joinContent{padding:28px}
-.join h1{font-size:1.84rem;margin-top:10px}
-.join input{width:100%;font-size:1.15rem;padding:12px;margin:8px 0 14px}
-.join form button{width:100%}
-#joinError:not(:empty){color:var(--rust);background:var(--amber);padding:12px}
-.qrBlock{display:grid;justify-items:center;gap:4px;background:var(--hover);padding:12px;border-radius:17px}
-#pairQr{display:block;width:min(205px,58vw);height:auto;border-radius:11px}
-.pairMeta{justify-content:space-between;margin:20px 0}
-#pairSecret:not(:empty){font-size:2.1rem;letter-spacing:.14em;padding:9px 15px;color:var(--green);background:var(--soft);border-radius:12px;text-align:center;margin:12px 0;font-weight:700}
-html[data-phone] nav{display:flex;flex-wrap:wrap}
-html[data-phone] nav a{flex:1}
-html[data-phone] .intro{gap:14px}
-html[data-phone] .quick{width:100%;justify-content:space-between}
-html[data-phone] .quick button{flex:auto}
-html[data-phone] .hero p{max-width:66%}
-html[data-phone] .hero.running p{max-width:none}
-@media(min-width:1061px) and (max-width:1160px){.top{gap:8px}.tools button,nav a{padding-inline:7px}}
-@media(max-width:900px){.intro{gap:18px}}
-@media(max-width:670px){
-  .quick{gap:7px}
-  .quick button{padding:8px 10px;font-size:.9rem;gap:6px;min-height:44px}
-  .quick svg{width:18px}
-  .quick .clock{font-size:.82rem}
-  .join{margin:3vh auto}.joinArt{height:150px}.joinContent{padding:21px}
-  .intro p{font-size:.87rem;line-height:1.6}
-  html[data-phone] .big nav{display:flex}
-  .big .quick .clock{width:100%}
-  .big .tools .appearance span{display:inline}
-  .big .quick .askBtn,.big .quick .deviceBtn{flex:auto}
-  .big .quick button{font-size:.83rem}
-  .big .quick button.clock{font-size:.8rem}
-  .big .hero p{max-width:none}
+.tools .appearance span {
+  display: inline;
 }
-@media(max-width:380px){
- html[data-phone] .quick button.clock{width:100%}
- .top{flex-wrap:wrap}
- html[data-phone] .quick{gap:6px}
+.tools .appearance {
+  color: var(--green);
+  font-weight: 700;
+  background: var(--hover);
 }
-.joinBar .appearance span{display:inline}
-.joinBar .appearance{background:var(--soft);color:var(--green)}
-html[data-phone] .hero p{max-width:none}
-@media(max-width:670px) {
- html[data-phone] .hero p svg{width:17px;flex-shrink:0}
- html[data-phone] .intro p{font-size:.85rem}
- html[data-phone] .intro .quick .askBtn{flex:1}
- html[data-phone] .intro .quick .clock{flex:none}
+.quick,
+.pairMeta,
+.joinBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.quick button {
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 0.94rem;
+  padding: 10px 15px;
+}
+.quick .askBtn {
+  background: var(--primary);
+  color: #fff;
+}
+.quick .askBtn:hover {
+  background: #206648;
+  color: white;
+}
+.askBtn svg {
+  color: #ffdf91;
+}
+.deviceBtn {
+  color: var(--green);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.quick .clock {
+  font-size: 0.9rem;
+}
+.joinBar {
+  padding: 16px 0;
+}
+.join {
+  margin: 5vh auto;
+  max-width: 480px;
+  padding: 0;
+}
+.joinArt {
+  background: #104b3a;
+  height: 184px;
+  display: flex;
+  justify-content: center;
+}
+.joinArt img {
+  height: 100%;
+}
+.joinContent {
+  padding: 28px;
+}
+.join h1 {
+  font-size: 1.84rem;
+  margin-top: 10px;
+}
+.join input {
+  width: 100%;
+  font-size: 1.15rem;
+  padding: 12px;
+  margin: 8px 0 14px;
+}
+.join form button {
+  width: 100%;
+}
+#joinError:not(:empty) {
+  color: var(--rust);
+  background: var(--amber);
+  padding: 12px;
+}
+.qrBlock {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: var(--hover);
+  padding: 12px;
+  border-radius: 17px;
+}
+#pairQr {
+  display: block;
+  width: min(205px, 58vw);
+  height: auto;
+  border-radius: 11px;
+}
+.pairMeta {
+  justify-content: space-between;
+  margin: 20px 0;
+}
+#pairSecret:not(:empty) {
+  font-size: 2.1rem;
+  letter-spacing: 0.14em;
+  padding: 9px 15px;
+  color: var(--green);
+  background: var(--soft);
+  border-radius: 12px;
+  text-align: center;
+  margin: 12px 0;
+  font-weight: 700;
+}
+html[data-phone] nav {
+  display: flex;
+  flex-wrap: wrap;
+}
+html[data-phone] nav a {
+  flex: 1;
+}
+html[data-phone] .intro {
+  gap: 14px;
+}
+html[data-phone] .quick {
+  width: 100%;
+  justify-content: space-between;
+}
+html[data-phone] .quick button {
+  flex: auto;
+}
+html[data-phone] .hero p {
+  max-width: 66%;
+}
+html[data-phone] .hero.running p {
+  max-width: none;
+}
+@media (min-width: 1061px) and (max-width: 1160px) {
+  .top {
+    gap: 8px;
+  }
+  .tools button,
+  nav a {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 900px) {
+  .intro {
+    gap: 18px;
+  }
+}
+@media (max-width: 670px) {
+  .quick {
+    gap: 7px;
+  }
+  .quick button {
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .quick svg {
+    width: 18px;
+  }
+  .quick .clock {
+    font-size: 0.82rem;
+  }
+  .join {
+    margin: 3vh auto;
+  }
+  .joinArt {
+    height: 150px;
+  }
+  .joinContent {
+    padding: 21px;
+  }
+  .intro p {
+    font-size: 0.87rem;
+    line-height: 1.6;
+  }
+  html[data-phone] .big nav {
+    display: flex;
+  }
+  .big .quick .clock {
+    width: 100%;
+  }
+  .big .tools .appearance span {
+    display: inline;
+  }
+  .big .quick .askBtn,
+  .big .quick .deviceBtn {
+    flex: auto;
+  }
+  .big .quick button {
+    font-size: 0.83rem;
+  }
+  .big .quick button.clock {
+    font-size: 0.8rem;
+  }
+  .big .hero p {
+    max-width: none;
+  }
+}
+@media (max-width: 380px) {
+  html[data-phone] .quick button.clock {
+    width: 100%;
+  }
+  .top {
+    flex-wrap: wrap;
+  }
+  html[data-phone] .quick {
+    gap: 6px;
+  }
+}
+.joinBar .appearance span {
+  display: inline;
+}
+.joinBar .appearance {
+  background: var(--soft);
+  color: var(--green);
+}
+html[data-phone] .hero p {
+  max-width: none;
+}
+@media (max-width: 670px) {
+  html[data-phone] .hero p svg {
+    width: 17px;
+    flex-shrink: 0;
+  }
+  html[data-phone] .intro p {
+    font-size: 0.85rem;
+  }
+  html[data-phone] .intro .quick .askBtn {
+    flex: 1;
+  }
+  html[data-phone] .intro .quick .clock {
+    flex: none;
+  }
+}
+dialog:has(#guide) {
+  width: min(615px, 95%);
+}
+.modelLine {
+  margin: 15px 0 12px;
+  font-size: 0.9rem;
+  color: var(--green);
+}
+.topicList {
+  display: grid;
+  gap: 4px;
+}
+.topicList button {
+  justify-content: start;
+  text-align: left;
+  border: 1px solid transparent;
+  font-weight: 550;
+}
+.topicList button[aria-pressed="true"] {
+  color: var(--green);
+  background: var(--soft);
+  border-color: var(--line);
+}
+.askLocal {
+  margin: 5px 0 9px;
+  font-size: 0.92rem;
+}
+.askLocal label {
+  color: var(--sub);
+}
+.askLocal input {
+  margin: 9px 0;
+}
+#snapshot {
+  background: var(--hover);
+  padding: 14px 16px;
+  border-radius: 13px;
+  font-size: 0.96rem;
+}
+#snapshot p {
+  margin: 4px 0 0;
+}
+.networkTip {
+  margin: 12px 0;
+}
+.guideActions button {
+  width: 100%;
+}
+.guideActions button:disabled {
+  opacity: 0.68;
+}
+#guideResult:not(:empty) {
+  padding: 14px 0 2px;
+}
+#advice {
+  white-space: pre-line;
+  line-height: 1.8;
+  margin: 8px 0;
+  color: var(--text);
+}
+#modelSource {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .modelLine {
+    font-size: 0.8rem;
+  }
+  .topicList button {
+    padding: 8px;
+  }
+  dialog:has(#guide) {
+    padding: 16px;
+  }
+  #snapshot {
+    padding: 12px;
+  }
 }

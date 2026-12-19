@@ -15,7 +15,7 @@ const commands = {
   朗读本页: "read",
   排班管理: "go:admin",
 };
-if(phone) delete commands["排班管理"];
+if (phone) delete commands["排班管理"];
 let recorder,
   voiceRun = 0;
 function stopVoice() {
@@ -179,11 +179,11 @@ function voiceAction(k, v) {
   if (k === "listen") return listen();
   if (k === "voice") {
     modal(
-      phone?"听写与口令":"语音操作",
-      `<p>${phone?"手机局域网页使用键盘听写。请在下方输入框调出系统键盘，使用听写后核对文字并按执行。听写服务由手机系统提供，可能联网。":state.offline ? "本机离线识别 · Vosk 中文 0.22 [1][2]。仅在点击后收音 4 秒，音频不保存。" : "浏览器语音识别 [3] 可能把音频发送至外部服务。仅在你选择开启后使用。也可直接键入。"}</p>
-  ${phone?"":`<div class="row">${btn("listen", state.offline ? "开始说话" : "启用浏览器识别", "Mic", "primary")}${btn("stop", "停止收音", "MicOff", "line")}</div>`}
+      phone ? "听写与口令" : "语音操作",
+      `<p>${phone ? "手机局域网页使用键盘听写。请在下方输入框调出系统键盘，使用听写后核对文字并按执行。听写服务由手机系统提供，可能联网。" : state.offline ? "本机离线识别 · Vosk 中文 0.22 [1][2]。仅在点击后收音 4 秒，音频不保存。" : "浏览器语音识别 [3] 可能把音频发送至外部服务。仅在你选择开启后使用。也可直接键入。"}</p>
+  ${phone ? "" : `<div class="row">${btn("listen", state.offline ? "开始说话" : "启用浏览器识别", "Mic", "primary")}${btn("stop", "停止收音", "MicOff", "line")}</div>`}
   <p><label for="phrase">输入或使用系统听写</label></p><div class="inputRow"><input id="phrase" autocomplete="off" maxlength="20" placeholder="例如，去培训">${btn("runvoice", "执行", "", "primary")}</div>
-  <p>${phone?"也可以点选口令":"按 Alt + M 收音，或点选以下口令"}</p><div class="cmds">${Object.keys(
+  <p>${phone ? "也可以点选口令" : "按 Alt + M 收音，或点选以下口令"}</p><div class="cmds">${Object.keys(
     commands,
   )
     .filter((t) => t !== "确认结束")
@@ -232,16 +232,22 @@ function voiceAction(k, v) {
         "OpenAI · Image generation",
       ],
       ["https://openai.com/index/gpt-6-astra/", "OpenAI · GPT-6 (2026)"],
-      ["https://support.apple.com/guide/mac-help/mchlp2290/mac","Apple · 系统合成音（测试）"],
-      ["https://api-docs.deepseek.com/news/news261214/","DeepSeek · V4.1 Flash 1214 (2026-12-14)"],
+      [
+        "https://support.apple.com/guide/mac-help/mchlp2290/mac",
+        "Apple · 系统合成音（测试）",
+      ],
+      [
+        "https://api-docs.deepseek.com/news/news261214/",
+        "DeepSeek · V4.1 Flash 1214 (2026-12-14)",
+      ],
     ];
     modal(
       "关于同班 · " + state.version,
       `<p>SAIG 2026　T06 #34<br>助残机器人咖啡厅远程上岗排班</p>
  <p>仅有 20 位虚构员工。手机须通过电脑配对。只做虚构员工演示，未接入真实设备、生产账号或支付。请勿输入真实个人信息。</p>
  <h3>本机模型和算法</h3>
- <p>大模型助手 · DeepSeek-V4.1-Flash-1214 [9]，赛事通道请求型号 deepseek-v4.1-flash-1214。${state.assistant?"已检测到本机赛事通道，实际连通性以回答来源为准。":"本机赛事通道不可用，使用本地规则。"}点击解读才会发送固定主题和去名的虚构摘要。模型只解释，不写排班或工时。</p>
- <p>${phone?"手机端不采集麦克风音频。可使用系统键盘听写。":state.offline ? "已加载 Alpha Cephei Vosk API 0.3.44 + vosk-model-small-cn-0.22 [1][2]，用于本机识别 14 条普通话口令。" : "本机 Vosk 中文 0.22 [1][2] 未加载。手动启用浏览器语音识别 [3] 可能向外部服务发送音频。"}朗读用系统语音 [3]，具体模型和版本由设备决定。</p>
+ <p>大模型助手 · DeepSeek-V4.1-Flash-1214 [9]，赛事通道请求型号 deepseek-v4.1-flash-1214。${state.assistant ? "已检测到本机赛事通道，实际连通性以回答来源为准。" : "本机赛事通道不可用，使用本地规则。"}点击解读才会发送固定主题和去名的虚构摘要。模型只解释，不写排班或工时。</p>
+ <p>${phone ? "手机端不采集麦克风音频。可使用系统键盘听写。" : state.offline ? "已加载 Alpha Cephei Vosk API 0.3.44 + vosk-model-small-cn-0.22 [1][2]，用于本机识别 14 条普通话口令。" : "本机 Vosk 中文 0.22 [1][2] 未加载。手动启用浏览器语音识别 [3] 可能向外部服务发送音频。"}朗读用系统语音 [3]，具体模型和版本由设备决定。</p>
  <p>排班用自编最小费用最大流 [4]，培训、计时和结算用确定规则。开发辅助为 OpenAI Codex（GPT-6）[5][7]，宣传图用内置 image_gen [6]，生成后端版本未披露。两者不参与应用运行。</p>
  <h3>参考资料</h3>${refs.map(([url, t], i) => `<p><a href="${url}" target="_blank" rel="noopener noreferrer">[${i + 1}] ${t}</a></p>`).join("")}`,
     );

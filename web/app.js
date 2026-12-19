@@ -14,20 +14,20 @@ const remember = (k, v) => {
     localStorage.setItem("tb34." + k, v);
   } catch {}
 };
-let demo,room,endpoint;
-function setRoom(value){
-  room=value==="system"?"system":"demo";
-  demo=room==="demo";
-  endpoint="/api/state?room="+room;
+let demo, room, endpoint;
+function setRoom(value) {
+  room = value === "system" ? "system" : "demo";
+  demo = room === "demo";
+  endpoint = "/api/state?room=" + room;
 }
-setRoom(phone?handsetRoom:new URLSearchParams(location.search).get("room"));
+setRoom(phone ? handsetRoom : new URLSearchParams(location.search).get("room"));
 const navs = {
   home: ["House", "我的工作台"],
   train: ["GraduationCap", "培训打卡"],
   pay: ["Wallet", "工时结算"],
   admin: ["CalendarRange", "排班管理"],
 };
-if(phone)delete navs.admin;
+if (phone) delete navs.admin;
 const themes = {
   native: "原生风格",
   auto: "跟随系统",
@@ -44,7 +44,7 @@ let state,
   user = Number(read(room + ".id", 1)) || 1,
   busy = false,
   big = read("big") === "true",
-  theme = Object.hasOwn(themes,read("theme")) ? read("theme"):"native",
+  theme = Object.hasOwn(themes, read("theme")) ? read("theme") : "native",
   noticeTimer;
 let day = -1,
   tab = "board",
@@ -103,7 +103,7 @@ const start = (i) =>
 const range = (i) => time(start(i)) + " – " + time(start(i) + 7200000);
 const job = (i) => (i % 2 ? "咖啡出品" : "迎宾接待");
 const robot = (i) => "0" + ((i % 2) + 1) + " 号机器人";
-const buddy = (i) => phone?"现场伙伴":names(state.plan[i ^ 1]);
+const buddy = (i) => (phone ? "现场伙伴" : names(state.plan[i ^ 1]));
 const byPost = (i) => state.logs.find((l) => l.post === i);
 const assignments = () =>
   state.plan.map((p, i) => (p === user ? i : -1)).filter((i) => i >= 0);
@@ -148,17 +148,17 @@ function header() {
    .join("")}</nav>
  <div class="tools">${btn("big", '<span aria-hidden="true" class="aa">A<span>A</span></span>大字', "", "", 'aria-pressed="' + big + '"')}
  ${btn("read", "朗读", "Volume2")}${btn("voice", "语音", "Mic", "speak")}${themeButton()}</div>
- <button class="profile" data-act="${phone?"deviceInfo":"user"}" aria-label="${phone?"手机配对详情":"切换虚构员工"}，当前${me().name}"><span class="avatar">${me().name[1]}</span><b>${me().name}</b>${icon("ChevronDown", 16)}</button>
+ <button class="profile" data-act="${phone ? "deviceInfo" : "user"}" aria-label="${phone ? "手机配对详情" : "切换虚构员工"}，当前${me().name}"><span class="avatar">${me().name[1]}</span><b>${me().name}</b>${icon("ChevronDown", 16)}</button>
  </div>`;
   $("#footer").innerHTML =
-    `<div class="wrap between"><span>同班 · 机器人咖啡厅　/　${phone?"已配对员工 · "+me().name:"20 位虚构员工　·　本机保存"}</span><div class="row">${phone?btn("deviceInfo","配对详情","Laptop"):btn("mode", demo ? "演练设置" : "时钟设置", "Settings2")}${btn("about", "模型与说明", "Info")}</div></div>`;
+    `<div class="wrap between"><span>同班 · 机器人咖啡厅　/　${phone ? "已配对员工 · " + me().name : "20 位虚构员工　·　本机保存"}</span><div class="row">${phone ? btn("deviceInfo", "配对详情", "Laptop") : btn("mode", demo ? "演练设置" : "时钟设置", "Settings2")}${btn("about", "模型与说明", "Info")}</div></div>`;
 }
 function intro(title, sub) {
   return `<section class="intro between"><div><h1 tabindex="-1">${title}</h1><p>${sub}</p></div>
  <div class="quick">
- ${phone?"":btn("devices","手机扫码","Laptop","deviceBtn")}
- ${btn("advisor","大模型助手","Sparkles","askBtn")}
- <button data-act="${phone?"deviceInfo":"mode"}" class="clock">${icon(demo ? "TimerReset" : "Clock3")}<span>${demo ? "演练时间" : "系统时间"}</span><strong id="time">${time(clock(), true)}</strong>${icon("ChevronDown", 16)}</button></div></section>`;
+ ${phone ? "" : btn("devices", "手机扫码", "Laptop", "deviceBtn")}
+ ${btn("advisor", "大模型助手", "Sparkles", "askBtn")}
+ <button data-act="${phone ? "deviceInfo" : "mode"}" class="clock">${icon(demo ? "TimerReset" : "Clock3")}<span>${demo ? "演练时间" : "系统时间"}</span><strong id="time">${time(clock(), true)}</strong>${icon("ChevronDown", 16)}</button></div></section>`;
 }
 function hero() {
   const r = active(),
@@ -181,7 +181,7 @@ function hero() {
       ? btn("go:train", "去培训打卡", "GraduationCap", "gold")
       : here
         ? btn("start", "开始上岗", "Play", "gold")
-        : demo&&!phone
+        : demo && !phone
           ? btn("jump:" + i, "演练这一班", "TimerReset", "gold")
           : btn("edit:" + user, "调整可用时段", "CalendarPlus", "gold");
   if (r)
@@ -235,7 +235,7 @@ function week() {
          ? pill(byPost(i).end ? "已完成" : "进行中")
          : current() === i
            ? pill("当前班次")
-           : demo&&!phone
+           : demo && !phone
              ? btn("jump:" + i, "演练此班", "TimerReset", "link")
              : pill(clock() > start(i) ? "已过" : "已排班"))
  }</div></section>`;
@@ -267,11 +267,11 @@ function home() {
         "，" +
         me().name +
         icon(hr < 18 ? "Sun" : "Moon", 31),
-      (phone?"机器人咖啡厅 · ":"机器人咖啡厅　·　") +
+      (phone ? "机器人咖啡厅 · " : "机器人咖啡厅　·　") +
         date(clock(), true) +
         " " +
         weekday(clock()) +
-        (phone?" · 本周 ":"　·　这周安排了 ") +
+        (phone ? " · 本周 " : "　·　这周安排了 ") +
         assignments().length +
         " 个班次",
     ) + `<div class="dashboard">${hero() + ready() + week() + summary()}</div>`
@@ -411,11 +411,14 @@ window.addEventListener("hashchange", () => {
 });
 function install(s) {
   state = s;
-  if(phone)user=s.uid;
+  if (phone) user = s.uid;
   stamp = performance.now();
 }
 async function load(initial = false) {
-  if(phone&&!handsetTicket){if(initial)showPairForm();return}
+  if (phone && !handsetTicket) {
+    if (initial) showPairForm();
+    return;
+  }
   if (busy || (!initial && (panel.open || editing || document.hidden))) return;
   try {
     let res = await requestAPI(endpoint, { signal: AbortSignal.timeout(6000) });
@@ -428,7 +431,7 @@ async function load(initial = false) {
       if (!initial) notify("班表或工时已更新。");
     } else if (s.rev === state.rev) install(s);
   } catch {
-    if(phone&&!handsetTicket)return;
+    if (phone && !handsetTicket) return;
     if (initial)
       main.innerHTML =
         "<h1>连接不到同班</h1><p>请检查本机启动窗口，再试一次。</p>" +
@@ -466,12 +469,13 @@ async function update(action, extra = {}, message = "", target = "") {
     panel.close();
     editing = false;
     if (action === "schedule")
-      message =phone?"已更新本人的可用时段并重排。":
-        "已重排 " +
-        state.verified +
-        " 个岗位，变动 " +
-        state.delta.length +
-        " 岗。";
+      message = phone
+        ? "已更新本人的可用时段并重排。"
+        : "已重排 " +
+          state.verified +
+          " 个岗位，变动 " +
+          state.delta.length +
+          " 岗。";
     if (action === "advance" && !active()) message = "到达班末，已停止并结算。";
     if (action === "reset") {
       user = 1;
@@ -520,8 +524,19 @@ function action(key) {
     stopVoice();
     return panel.close();
   }
-  if(["devices","issue","revoke","revokeNow","deviceInfo","disconnect"].includes(k))return pairAction(k);
-  if(["advisor","topic","ask","match","readAnswer"].includes(k))return guideAction(k,v);
+  if (
+    [
+      "devices",
+      "issue",
+      "revoke",
+      "revokeNow",
+      "deviceInfo",
+      "disconnect",
+    ].includes(k)
+  )
+    return pairAction(k);
+  if (["advisor", "topic", "ask", "match", "readAnswer"].includes(k))
+    return guideAction(k, v);
   if (k === "retry") return load(true);
   if (k === "go") return go(v);
   if (k === "day") {
@@ -630,7 +645,7 @@ function action(key) {
       "确认结束",
       "confirmEnd",
     );
-    if(phone)return;
+    if (phone) return;
     panel
       .querySelector(".row")
       .insertAdjacentHTML(
@@ -671,13 +686,13 @@ function action(key) {
     ].includes(k)
   )
     return voiceAction(k, v);
-  if(["edit","save","clear"].includes(k))return availabilityAction(k,v);
-  if(!phone)adminAction(k, v);
+  if (["edit", "save", "clear"].includes(k)) return availabilityAction(k, v);
+  if (!phone) adminAction(k, v);
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"),
     a = e.target.closest("nav a,.brand");
-  if (a&&state) {
+  if (a && state) {
     e.preventDefault();
     go(a.hash.slice(1));
   }
@@ -692,7 +707,7 @@ panel.addEventListener("close", () => {
   editing = false;
   endIntent = null;
   stopVoice();
-  if($("#pairSecret"))$("#pairSecret").textContent="";
+  if ($("#pairSecret")) $("#pairSecret").textContent = "";
 });
 document.addEventListener("keydown", (e) => {
   if (
@@ -705,7 +720,7 @@ document.addEventListener("keydown", (e) => {
   ) {
     e.preventDefault();
     if (!panel.open) action("voice");
-    if (!phone&&$("[data-act=listen]")) action("listen");
+    if (!phone && $("[data-act=listen]")) action("listen");
   }
 });
 let lastSlot;
