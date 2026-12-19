@@ -2,7 +2,7 @@
 function admin(){
  const done=state.logs.filter(r=>r.end),counts=state.staff.map(p=>state.plan.filter(x=>x===p.id).length);
  const tabs={board:'七日班表',people:'员工时段',paylog:'结算复核',audit:'操作记录'};
- let stats=[['CalendarCheck','已排岗位',state.verified+' / 70'],['Users','每人班次',Math.min(...counts)+' – '+Math.max(...counts)+' 班'],['ShieldCheck','时段冲突',0+' 项'],['FileCheck2','待核对',done.filter(r=>!r.approved).length+' 笔']];
+ let stats=[['CalendarCheck','已排岗位',state.verified+' / 70'],['Users','每人班次',Math.min(...counts)+' – '+Math.max(...counts)+' 班'],['ShieldCheck','时段冲突',(70-state.verified-state.plan.filter(x=>x===null).length)+' 项'],['FileCheck2','待核对',done.filter(r=>!r.approved).length+' 笔']];
  return intro('排班管理',date(state.base,true)+' 至 '+date(daily(6))+'　·　20 位虚构员工，每日 5 段双岗')+
  `<section aria-label="排班概览" class="stats">${stats.map(([ic,t,v])=>`<div class="card"><span class="tile">${icon(ic,25)}</span><div><small>${t}</small><strong>${v}</strong></div></div>`).join('')}</section>
  <div class="between tabbar"><div class="row tabs">${Object.entries(tabs).map(([k,t])=>btn('tab:'+k,t,'',tab===k?'primary':'','aria-pressed="'+(tab===k)+'"')).join('')}</div>
@@ -12,7 +12,7 @@ function admin(){
 function board(){
  const delta=state.delta||[],vacant=state.plan.map((p,i)=>p===null?i:-1).filter(i=>i>=0);
  return `<div class="boardlayout"><section class="card board">${head('岗位安排','CalendarRange',pill(state.locked.length+' 岗已锁定'))}
- <div class="scroll"><table><caption class="sr">每日两岗班次，选择员工可查看和更新可用时段</caption>
+ <div class="scroll" role="region" aria-label="按方向键可横向查看班表" tabindex="0"><table><caption class="sr">每日两岗班次，选择员工可查看和更新可用时段</caption>
  <thead><tr><th scope="col">时段</th>${Array.from({length:7},(_,d)=>`<th scope="col">${weekday(daily(d))}<small>${date(daily(d))}</small></th>`).join('')}</tr></thead>
  <tbody>${Array.from({length:5},(_,w)=>`<tr><th scope="row">${pad(w*2+9)}:00<small>至 ${w*2+11}:00</small></th>`+
  Array.from({length:7},(_,d)=>{

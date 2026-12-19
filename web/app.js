@@ -8,7 +8,7 @@ const navs={home:['House','我的工作台'],train:['GraduationCap','培训打�
 const themes={native:'原生风格',auto:'跟随系统',light:'浅色白',dark:'深色黑'};
 let page=Object.hasOwn(navs,location.hash.slice(1))?location.hash.slice(1):location.pathname==='/admin'?'admin':'home';
 let state, stamp, user=Number(read(room+'.id',1))||1, busy=false, big=read('big')==='true',theme=read('theme','native'),noticeTimer;
-let day=-1,tab='board',adminDay=0, selected=1, editing=false, endIntent=null;
+let day=-1,tab='board',selected=1, editing=false, endIntent=null;
 function look(){
  document.documentElement.dataset.theme=theme;
  document.documentElement.classList.toggle('big',big);
@@ -80,7 +80,7 @@ function hero(){
  <h2 ${r?'id="counter" role="timer" aria-label="有效工时"':''}>${no?'暂无待上班次':r?dur(elapsed(r)):range(i)}</h2>
  <p>${no?'有新的可用时间？随时可以调整。':icon('Bot')+job(i)+'　·　'+robot(i)}</p>
  <p>${!no?icon('Users')+'搭档 '+(buddy(i)==='空缺'?'待安排':buddy(i))+(r?'　·　'+range(i):''):''}</p>
- <div class="row">${action}${r&&demo?btn('advance','演练 +15 分钟','ClockArrowUp','fast'):''}</div></div><img alt="" src="/cafe.svg"></section>`;
+ <div class="row">${action}${r&&demo?btn('advance','全店 +15 分钟','ClockArrowUp','fast'):''}</div></div><img alt="" src="/cafe.svg"></section>`;
 }
 function ready(){
  let n=me().passed.length,r=active();
@@ -111,7 +111,7 @@ function home(){
  let hr=wall(clock()).getUTCHours();
  if(day<0)day=Math.min(6,Math.max(0,Math.floor((clock()-state.base)/86400000)));
  return intro((hr<6?'你好':hr<12?'早上好':hr<14?'中午好':hr<18?'下午好':'晚上好')+'，'+me().name+icon(hr<18?'Sun':'Moon',31),
- date(clock(),true)+'　'+weekday(clock())+'　·　这周安排了 '+assignments().length+' 个班次')+`<div class="dashboard">${hero()+ready()+week()+summary()}</div>`;
+ '机器人咖啡厅　·　'+date(clock(),true)+' '+weekday(clock())+'　·　这周安排了 '+assignments().length+' 个班次')+`<div class="dashboard">${hero()+ready()+week()+summary()}</div>`;
 }
 const lessons=[
  ['设备与交接','接班后，先与现场伙伴确认画面、声音和工作区。接待时先问好，再核对需求。发现画面卡顿或通道受阻，暂停设备操作并联系现场伙伴。双方确认后再恢复。','画面突然卡住，接下来怎么做？',['继续操作，等画面恢复','暂停操作，联系现场伙伴']],
@@ -127,9 +127,9 @@ function training(){
 }
 function ledger(rows,admin=false){
  return rows.length?rows.slice().reverse().map(r=>`<article class="entry">
- <div class="between"><strong>${admin?names(r.id)+'　':''}${date(r.start)}　${job(r.post)}</strong>${pill(r.approved?'已核对':r.end?'待核对':'进行中',r.approved?'':'warm')}</div>
+ <div class="between"><strong>${admin?names(r.id)+'　':''}${date(r.start)}　${job(r.post)}</strong>${pill(r.approved?'已核对':r.end?'待核对':paused(r)?'已暂停':'进行中',r.approved?'':'warm')}</div>
  <div class="between"><span>${time(r.start,true)} – ${r.end?time(r.end,true):'尚未结束'}${r.auto?' · 到点结束':''}</span><b>${r.end?money(r.cents):'计时中'}</b></div>
- <details><summary>工时明细 · ${dur(elapsed(r))}</summary>
+ <details><summary>工时明细 · <span data-work-post="${r.post}">${dur(elapsed(r))}</span></summary>
  ${r.spans.map(([a,b])=>`<p>${time(a,true)} – ${b===null?'计时中':time(b,true)}</p>`).join('')}
  ${r.end?`<p>合计 ${(r.worked/1000).toFixed(3)} 秒，扣除休息 ${((r.end-r.start-r.worked)/1000).toFixed(3)} 秒。<br>有效秒数 × 36 ÷ 3600，结算 ${money(r.cents)}。</p>`:''}
  </details>${admin&&r.end&&!r.approved?btn('approve:'+r.post,'核对本班','Check','primary'):''}</article>`).join(''):'<p class="empty">暂无工时记录。上岗后可以在这里查看明细。</p>';
@@ -224,7 +224,7 @@ function action(key){
  if(k==='close'){endIntent=null;stopVoice();return panel.close()}
  if(k==='retry')return load(true);
  if(k==='go')return go(v);
- if(k==='day'){day=n;$('.week').outerHTML=week();$('.chosen').focus({preventScroll:true});return}
+ if(k==='day'){day=n;$('.week').outerHTML=week();$('.chosen').focus({preventScroll:true});return notify($('.shift').innerText.replace(/\n/g,'，'))}
  if(k==='theme')return modal('界面外观','<p>工作台和管理端共用，选择会保存在此浏览器。</p><div class="stack">'+Object.entries(themes).map(([id,name])=>btn('look:'+id,name,theme===id?'CircleCheck':({native:'Coffee',light:'Sun',dark:'Moon',auto:'Monitor'})[id],theme===id?'primary':'line','aria-pressed="'+(theme===id)+'"')).join('')+'</div>');
  if(k==='look'){theme=v;look();panel.close();return notify('外观已设为'+themes[theme])}
  if(k==='big'){big=!big;look();$('[data-act=big]').setAttribute('aria-pressed',big);return notify(big?'已打开大字':'已恢复标准字号')}
@@ -241,7 +241,7 @@ function action(key){
  }
  if(k==='jump')return update(k,{post:n},'已切换到所选演练班次。','home');
  if(k==='start')return update(k,{post:current()},'上岗成功，已开始计时。','home');
- if(['pause','resume','advance'].includes(k))return update(k,{},({pause:'已暂停，休息时间不会计入。',resume:'已继续计时。',advance:'演练已快进 15 分钟。'})[k]);
+ if(['pause','resume','advance'].includes(k))return update(k,{},({pause:'已暂停，休息时间不会计入。',resume:'已继续计时。',advance:'全店演练已快进 15 分钟。'})[k]);
  if(k==='finish'){
   if(!active())return notify('没有进行中的班次。');
   endIntent=[user,active().post,state.rev,Date.now()];
@@ -260,6 +260,7 @@ function action(key){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]'),a=e.target.closest('nav a,.brand');
  if(a){e.preventDefault();go(a.hash.slice(1))}
+ if(e.target.closest('.skip')){e.preventDefault();main.focus()}
  if(b&&!busy)action(b.dataset.act);
 });
 panel.addEventListener('close',()=>{if(panel.open)return;editing=false;endIntent=null;stopVoice()});
@@ -271,6 +272,10 @@ setInterval(()=>{
  if(!state)return;
  if($('#time'))$('#time').textContent=time(clock(),true);
  if($('#counter')&&active())$('#counter').textContent=dur(elapsed(active()));
+ document.querySelectorAll('[data-work-post]').forEach(el=>{
+   const r=byPost(+el.dataset.workPost);
+   if(r&&!r.end&&!paused(r))el.textContent=dur(elapsed(r));
+ });
  const slot=Math.floor(clock()/3600000);
  if(lastSlot!==slot){if(lastSlot!==undefined&&!panel.open&&!busy&&page==='home')render();lastSlot=slot}
 },400);
