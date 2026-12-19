@@ -20,14 +20,18 @@ function resetTicket() {
 }
 async function requestAPI(path, opts = {}) {
   const headers = { ...opts.headers };
-  if (phone && handsetTicket) headers["X-Device"] = handsetTicket;
+  const sentWith = phone ? handsetTicket : "";
+  if (sentWith) headers["X-Device"] = sentWith;
   const res = await fetch(path, {
     ...opts,
     headers,
     cache: "no-store",
     redirect: "error",
   });
-  if (phone && res.status === 401) {
+  if (sentWith && sentWith !== handsetTicket) {
+    throw new Error("原会话已结束，请核对当前页面。");
+  }
+  if (sentWith && res.status === 401) {
     resetTicket();
     window.speechSynthesis?.cancel();
     state = null;
@@ -58,6 +62,10 @@ const themeButton = () =>
   );
 function showPairForm(message = "") {
   if (!phone) return;
+  if ($("#pairNumber")) {
+    if (message) $("#joinError").textContent = message;
+    return;
+  }
   $("#bar").innerHTML =
     `<div class="wrap between joinBar"><a class="brand" href="/"><img src="/mark.svg" width="41" alt="">同班</a><div class="row">${btn("big", "大字", "", "", "aria-pressed=" + big)}${themeButton()}</div></div>`;
   $("#footer").innerHTML = "";
@@ -66,45 +74,152 @@ function showPairForm(message = "") {
   main.innerHTML = `<section class="join card">
     <div class="joinArt"><img src="/cafe.svg" alt=""></div>
     <div class="joinContent">${pill("员工端 · 本地网络")}<h1>连接咖啡厅</h1>
-    <p id="pairHelp">在电脑上选好员工，点「手机扫码」生成一次性配对码。</p>
-    <form id="pairForm" novalidate><label for="pairNumber">8 位配对码</label>
-    <input id="pairNumber" aria-describedby="pairHelp joinError" enterkeyhint="go" inputmode="numeric" autocomplete="off" maxlength="8" required pattern="[0-9]{8}" placeholder="输入电脑显示的数字">
-    <button class="primary" type="submit">${icon("Laptop")}配对并进入</button></form>
-    <p id="joinError" role="alert"></p><small>只在可信的同一 Wi-Fi 下使用。此演示通过局域网 HTTP 连接，请勿输入真实个人信息。</small></div></section>`;
-  $("#joinError").textContent = message;
-  const number = $("#pairNumber");
-  number.focus({ preventScroll: true });
-  $("#pairForm").onsubmit = async (e) => {
+    <p id="pairHelp">电脑上点「手机扫码」生成配对码，5 分钟内有效。</p>
+    <form id="pairForm" novalidate>
+    <div class="between"><label for="pairNumber">8 位配对码</label><button id="focusCode" type="button" class="link">点此输入</button></div>
+    <input id="pairNumber" type="text" aria-describedby="pairHelp joinError" autocomplete="one-time-code" inputmode="numeric" required pattern="[0-9]{8}" maxlength="20" placeholder="可粘贴或直接输入">
+    <p id="joinError" role="alert"></p>
+    <button class="primary" id="joinNow" type="submit">${icon("Laptop")}配对并进入</button></form>
+    <details id="keypad"><summary>键盘没弹出？点这里用数字键</summary>
+    <div class="padGrid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "清空", 0, "退格"].map((x) => '<button type="button" data-digit="' + x + '">' + x + "</button>").join("")}</div></details>
+    <small>同一可信 Wi-Fi · HTTP 未加密。请勿输入真实身份信息。</small></div></section>`;
+  const number = $("#pairNumber"),
+    form = $("#pairForm"),
+    submit = $("#joinNow"),
+    notice = $("#joinError");
+  notice.textContent = message;
+  let composing = false;
+  function normalizeCode() {
+    if (composing) return;
+    const before = number.value,
+      cursor = number.selectionStart ?? before.length;
+    const clean = (v) => v.normalize("NFKC").replace(/[\s-]/g, "");
+    if (before !== clean(before)) {
+      number.value = clean(before);
+      const point = clean(before.slice(0, cursor)).length;
+      number.setSelectionRange(point, point);
+    }
+    number.removeAttribute("aria-invalid");
+    notice.textContent = "";
+  }
+  function place() {
+    number.focus({ preventScroll: true });
+  }
+  number.autofocus = true;
+  $("#focusCode").onclick = () => {
+    place();
+    number.select();
+  };
+  number.addEventListener("compositionstart", () => (composing = true));
+  number.addEventListener("compositionend", () => {
+    composing = false;
+    normalizeCode();
+  });
+  number.addEventListener("input", normalizeCode);
+  form.addEventListener("keydown", (e) => {
+    if (
+      e.defaultPrevented ||
+      e.isComposing ||
+      composing ||
+      e.keyCode === 229 ||
+      e.repeat ||
+      e.target !== number ||
+      e.key !== "Enter"
+    )
+      return;
     e.preventDefault();
-    if (connecting) return;
+    form.requestSubmit();
+  });
+  $("#keypad").addEventListener("click", (e) => {
+    const digit = e.target.dataset.digit;
+    if (!digit || connecting) return;
+    if (digit === "清空") number.value = "";
+    else if (digit === "退格") number.value = number.value.slice(0, -1);
+    else if (number.value.length < 8) number.value += digit;
+    normalizeCode();
+    notice.textContent = "已输入 " + number.value.length + " 位。";
+  });
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (connecting || composing) return;
+    normalizeCode();
     if (!/^[0-9]{8}$/.test(number.value)) {
-      $("#joinError").textContent = "请输入完整的 8 位数字。已输入 " + number.value.length + " 个字符。";
-      number.focus();
+      notice.textContent =
+        "请输入完整的 8 位数字。已输入 " + number.value.length + " 个字符。";
+      number.setAttribute("aria-invalid", "true");
+      place();
       return;
     }
     connecting = true;
+    submit.disabled = true;
+    number.readOnly = true;
+    notice.textContent = "正在核对配对码…";
     try {
-      const data = await postJson("/api/pair", {
-        code: $("#pairNumber").value.trim(),
-      });
+      const data = await postJson("/api/pair", { code: number.value });
       handsetTicket = data.token;
       try {
         sessionStorage.setItem("tb34.ticket", data.token);
         sessionStorage.setItem("tb34.room", data.room);
       } catch {}
       setRoom(data.room);
-      $("#pairNumber").value = "";
+      number.value = "";
       page = "home";
       day = -1;
       history.replaceState(null, "", "/#home");
       await load(true);
     } catch (error) {
-      if ($("#joinError")) $("#joinError").textContent = error.message;
+      notice.textContent =
+        error.message.includes("配对") || error.message.includes("尝试")
+          ? error.message
+          : "没有连上电脑，请核对 Wi-Fi 和当前地址。";
+      number.select();
     } finally {
       connecting = false;
+      submit.disabled = false;
+      number.readOnly = false;
     }
   };
+  if (document.activeElement === document.body) place();
 }
+// Only the idle pairing screen accepts external numeric keys outside a field.
+// Never intercept browser shortcuts, composition, or input directed at a control.
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (
+      !phone ||
+      handsetTicket ||
+      connecting ||
+      panel.open ||
+      e.defaultPrevented ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      e.shiftKey ||
+      e.repeat ||
+      e.isComposing ||
+      e.keyCode === 229
+    )
+      return;
+    const field = $("#pairNumber");
+    if (
+      !field ||
+      ![document.body, document.documentElement, main].includes(e.target)
+    )
+      return;
+    if (/^[0-9]$/.test(e.key) || e.key === "Backspace") {
+      e.preventDefault();
+      field.focus({ preventScroll: true });
+      if (e.key === "Backspace") field.value = field.value.slice(0, -1);
+      else if (field.value.length < 8) field.value += e.key;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    } else if (e.key === "Enter" && field.value) {
+      e.preventDefault();
+      field.form.requestSubmit();
+    }
+  },
+  true,
+);
 async function devices() {
   modal("手机扫码", '<div id="deviceBox"><p>正在检查本机入口…</p></div>');
   const box = $("#deviceBox");
@@ -308,7 +423,7 @@ function openGuide() {
  </div>`,
   );
   $("#findTopic").onkeydown = (e) => {
-    if (e.key === "Enter" && !e.isComposing) {
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && !e.repeat) {
       e.preventDefault();
       guideAction("match");
     }
@@ -329,6 +444,7 @@ async function guideAction(k, v) {
     if (!match) return notify("目前支持上面三个问题，请选择一个。");
     input.value = "";
     box.querySelector("details").open = false;
+    box.querySelector('[data-act="topic:' + match[0] + '"]').focus();
     return guideAction("topic", match[0]);
   }
   if (k === "topic") box.dataset.topic = v;

@@ -125,7 +125,7 @@ fs.mkdirSync(dir, { recursive: true });
     await tap(d, "issue");
     await d.waitForSelector("#pairSecret:not(:empty)");
     await m.fill("#pairNumber", await d.locator("#pairSecret").innerText());
-    await m.click("form button");
+    await m.click("#joinNow");
     await m.waitForSelector(".hero");
     await tap(d, "close");
     await m.reload();

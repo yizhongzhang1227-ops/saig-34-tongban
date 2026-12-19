@@ -711,6 +711,10 @@ panel.addEventListener("close", () => {
 });
 document.addEventListener("keydown", (e) => {
   if (
+    !e.isComposing &&
+    e.keyCode !== 229 &&
+    !e.defaultPrevented &&
+    !e.target.closest("input,textarea,select,[contenteditable]") &&
     e.altKey &&
     !e.ctrlKey &&
     !e.metaKey &&

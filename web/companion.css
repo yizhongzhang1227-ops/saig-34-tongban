@@ -317,16 +317,90 @@ dialog > .between:first-child {
   padding-block: 6px;
 }
 @media (max-width: 670px) {
-  dialog > .between:first-child { top: -18px; }
+  dialog > .between:first-child {
+    top: -18px;
+  }
 }
 @media (max-width: 480px) {
-  dialog:has(#guide) > .between:first-child { top: -16px; }
-  #guide:has(#advice) .topicList button[aria-pressed="false"] { display: none; }
+  dialog:has(#guide) > .between:first-child {
+    top: -16px;
+  }
+  #guide:has(#advice) .topicList button[aria-pressed="false"] {
+    display: none;
+  }
   #guide:has(#advice) .topicList button[aria-pressed="true"]::after {
     content: "换问题";
-    font-size: .8rem;
+    font-size: 0.8rem;
     margin-left: auto;
     text-decoration: underline;
   }
-  #guide:has(#advice) .askLocal { display: none; }
+  #guide:has(#advice) .askLocal {
+    display: none;
+  }
+}
+.join {
+  margin: 3vh auto;
+}
+.join .joinArt {
+  height: clamp(85px, 16vh, 155px);
+}
+.join .joinContent {
+  padding: 18px 24px 22px;
+}
+.join form .link {
+  width: auto;
+  padding-inline: 7px;
+  text-decoration: underline;
+}
+.join .between {
+  gap: 3px;
+}
+.join label {
+  font-weight: 650;
+}
+.join input {
+  margin: 3px 0 12px;
+  min-height: 53px;
+}
+.join input:focus {
+  outline: 3px solid var(--green);
+  outline-offset: 1px;
+}
+.join input[aria-invalid="true"] {
+  outline-color: var(--rust);
+}
+#keypad {
+  margin: 8px 0;
+}
+#keypad summary {
+  font-size: 0.94rem;
+}
+.padGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  padding-bottom: 10px;
+}
+.padGrid button {
+  font-size: 1.14rem;
+  font-weight: 670;
+  background: var(--hover);
+  min-height: 48px;
+}
+.padGrid button:active {
+  background: var(--soft);
+}
+.join:has(#keypad[open]) .joinArt {
+  display: none;
+}
+@media (max-width: 410px) {
+  .join .joinContent {
+    padding: 15px 17px;
+  }
+  .join h1 {
+    font-size: 1.5rem;
+  }
+  .join p {
+    margin: 8px 0;
+  }
 }
