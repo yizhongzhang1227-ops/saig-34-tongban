@@ -1,7 +1,15 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer"><meta name="description" content="同班公开互动版。虚构员工演练 · 班表保留在当前浏览器，跨设备配对请使用桌面版。"><title>同班 · 互动体验</title><link rel="icon" href="./mark.svg"><link rel="prefetch" href="./view.html"><link rel="prefetch" href="./style.css"><link rel="prefetch" href="./app.js"><link rel="stylesheet" href="./frame.css"><script defer src="./entry.js"></script></head>
-<body class="cafe"><div class="bar"><span id="hint">虚构员工演练 · 班表保留在当前浏览器，跨设备配对请使用桌面版。</span><span class="brief">本机演练</span><a href="https://raw.githubusercontent.com/yizhongzhang1227-ops/saig-34-tongban/main/review/SAIG-34-demo.mp4" target="_blank" rel="noopener noreferrer">演示视频</a><a id="engine" href="./?core=python" target="_blank" rel="noopener noreferrer" title="原 Python 模块，独立演练环境">Python 版</a><a href="https://github.com/yizhongzhang1227-ops/saig-34-tongban" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+<meta name="referrer" content="no-referrer"><meta name="description" content="同班公开互动版。虚构员工演练 · 班表保留在当前浏览器，跨设备配对请使用桌面版。"><title>同班 · 互动体验</title><link rel="icon" href="./mark.svg"><link rel="prefetch" href="./view.html"><link rel="prefetch" href="./style.css"><link rel="prefetch" href="./app.js"><link rel="stylesheet" href="./frame.css"><script defer src="./entry.js"></script><style>
+ #openFilm{padding:4px 2px;border:0;border-radius:0}#filmBox{position:fixed;width:min(960px,94vw);margin:auto;padding:0;background:#102922;color:#fffdf5;border:0;border-radius:15px;box-shadow:0 20px 85px #0005}
+ #filmBox::backdrop{background:#091a1ac9}#filmBox .filmbar{display:flex;align-items:center;gap:15px;padding:14px 20px;font-size:14px}#filmBox small{opacity:.8;font-size:12px}
+ #filmBox video{width:100%;display:block;aspect-ratio:16/9;max-height:72dvh;background:black}
+ #filmBox button,#filmBox a{margin-left:auto;white-space:nowrap}#filmBox a{text-decoration:underline;font-size:12px}
+ @media(max-width:540px){#filmBox .filmbar{gap:8px;padding:11px;font-size:12px}.bar{gap:10px}.brief{display:none}#openFilm{margin-left:auto}}
+ </style><script defer src="./film.js"></script></head>
+<body class="cafe"><div class="bar"><span id="hint">虚构员工演练 · 班表保留在当前浏览器，跨设备配对请使用桌面版。</span><span class="brief">本机演练</span><button id="openFilm" type="button" aria-haspopup="dialog">演示视频</button><a id="engine" href="./?core=python" target="_blank" rel="noopener noreferrer" title="原 Python 模块，独立演练环境">Python 版</a><a href="https://github.com/yizhongzhang1227-ops/saig-34-tongban" target="_blank" rel="noopener noreferrer">GitHub</a></div>
 <main id="host"><section id="loading" aria-live="polite"><img src="./mark.svg" width="52" height="52" alt=""><h1>同班</h1><p>选择「培训打卡」完成两节课，然后试试上岗、暂停、结算。进入「排班管理」可调整时段并重新生成班表。</p>
 <progress aria-label="载入进度"></progress><small id="status">正在打开本机工作台…</small>
-<button id="retry" hidden>重新载入</button><noscript>请启用 JavaScript 和 WebAssembly 后重试。</noscript></section></main></body></html>
+<button id="retry" hidden>重新载入</button><noscript>请启用 JavaScript 和 WebAssembly 后重试。</noscript></section></main><dialog id="filmBox" aria-labelledby="filmTitle"><div class="filmbar"><strong id="filmTitle">同班 · 操作实录</strong><small>01:53</small><button autofocus id="closeFilm" type="button">关闭</button></div>
+ <video controls playsinline preload="none" aria-label="同班操作实录"></video><div class="filmbar"><small>咖啡厅排班、培训打卡与工时结算</small><a href="https://raw.githubusercontent.com/yizhongzhang1227-ops/saig-34-tongban/main/review/SAIG-34-demo.mp4" target="_blank" rel="noopener noreferrer" id="filmFile">打开原视频 ↗</a></div>
+ </dialog></body></html>
