@@ -11,6 +11,7 @@
     return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
   };
   document.addEventListener('DOMContentLoaded',()=>{
+    window.parent.document.getElementById('loading').hidden=true;
     document.getElementById('returnGuest')?.addEventListener('click',e=>{e.preventDefault();window.parent.showDesk(false)});
   });
 })();
