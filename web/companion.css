@@ -308,3 +308,25 @@ dialog:has(#guide) {
     padding: 12px;
   }
 }
+/* Keep the close action available when large text or long answers scroll. */
+dialog > .between:first-child {
+  position: sticky;
+  top: -26px;
+  background: var(--card);
+  z-index: 3;
+  padding-block: 6px;
+}
+@media (max-width: 670px) {
+  dialog > .between:first-child { top: -18px; }
+}
+@media (max-width: 480px) {
+  dialog:has(#guide) > .between:first-child { top: -16px; }
+  #guide:has(#advice) .topicList button[aria-pressed="false"] { display: none; }
+  #guide:has(#advice) .topicList button[aria-pressed="true"]::after {
+    content: "换问题";
+    font-size: .8rem;
+    margin-left: auto;
+    text-decoration: underline;
+  }
+  #guide:has(#advice) .askLocal { display: none; }
+}
