@@ -1,6 +1,6 @@
 'use strict';
 const commands={'我的班次':'go:home','去培训':'go:train','选择第一项':'answer:0','选择第二项':'answer:1','开始上岗':'start','暂停计时':'pause','继续计时':'resume','结束上岗':'finish','确认结束':'confirmEnd','查看结算':'go:pay','打开大字':'big','关闭大字':'big','朗读本页':'read','排班管理':'go:admin'};
-let recorder,voiceRun=0,spoken=false;
+let recorder,voiceRun=0;
 function stopVoice(){
  voiceRun++;
  if(recorder){recorder();recorder=null}
@@ -85,7 +85,11 @@ async function listen(){
  }catch{cleanup();show('未能使用麦克风。请检查权限或改用下方口令输入。')}
 }
 function voiceAction(k,v){
- if(k==='read')return speak(main.innerText.replace(/\n+/g,'。'));
+ if(k==='read'){
+  const text=page!=='admin'||tab!=='board'?main.innerText:
+   ['七日班表',...state.plan.flatMap((pid,i)=>i%2?[]:[date(start(i))+' '+range(i)+'，迎宾接待 '+names(pid)+'，咖啡出品 '+names(state.plan[i+1])])].join('。');
+  return speak(text.replace(/\n+/g,'。'));
+ }
  if(k==='listen')return listen();
  if(k==='voice'){
   modal('语音操作',`<p>${state.offline?'本机离线识别 · Vosk 中文 0.22 [1][2]。仅在点击后收音 4 秒，音频不保存。':'浏览器语音识别 [3] 可能把音频发送至外部服务。仅在你选择开启后使用。也可直接键入。'}</p>

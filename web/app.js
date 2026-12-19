@@ -163,6 +163,7 @@ function render(focus=false){
 function go(p){
  if(!Object.hasOwn(navs,p))return;
  if(panel.open)panel.close();
+ window.speechSynthesis?.cancel();
  if(p!==page)tab='board';
  page=p;
  history.replaceState(null,'','#'+p);render(true);
@@ -265,7 +266,7 @@ document.addEventListener('click',e=>{
 });
 panel.addEventListener('close',()=>{if(panel.open)return;editing=false;endIntent=null;stopVoice()});
 document.addEventListener('keydown',e=>{
- if(e.altKey&&e.code==='KeyM'&&state){e.preventDefault();if(!panel.open)action('voice');if($('[data-act=listen]'))action('listen')}
+ if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyM'&&!e.repeat&&state){e.preventDefault();if(!panel.open)action('voice');if($('[data-act=listen]'))action('listen')}
 });
 let lastSlot;
 setInterval(()=>{
