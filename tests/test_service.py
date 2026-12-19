@@ -67,3 +67,11 @@ class TestStore(unittest.TestCase):
         self.assertEqual(self.s['verified'],0)
         self.act('reset')
         self.assertEqual(self.s['verified'],70)
+
+    def test_audit_channel_is_not_taken_from_payload(self):
+        body=dict(action='train',id=1,rev=self.s['rev'],answer=1,lesson=0,channel='mobile')
+        s=a.request('demo',body,self.t)
+        self.assertEqual(s['events'][0]['channel'],'desktop')
+        s=a.request('demo',dict(body,rev=s['rev'],answer=0,lesson=1),self.t,phone=True)
+        self.assertEqual(s['events'][0]['channel'],'mobile')
+        self.assertEqual(set(s['events'][0]),{'name','at','id','post','channel'})

@@ -21,8 +21,8 @@ def fresh(wall, room, staff=None):
     return dict(base=base, offset=(base+9*HOUR-wall if room=='demo' else 0),
                 staff=staff, plan=list(planner.plan(staff).values()), logs=[], events=[])
 
-def event(s, name, now, person=None, post=None):
-    s['events'].insert(0,dict(name=name, at=now, id=person, post=post))
+def event(s, name, now, person=None, post=None, channel="system"):
+    s['events'].insert(0,dict(name=name, at=now, id=person, post=post, channel=channel))
     del s['events'][150:]
 
 def locks(s, now):
@@ -43,7 +43,7 @@ def validate(s):
         checked+=1
     return checked
 
-def mutate(s, room, body, wall):
+def mutate(s, room, body, wall, channel="desktop"):
     now=wall+s['offset']
     name=body.get('action')
     require(isinstance(name,str) and name in LABELS,'操作不可用。')
@@ -107,7 +107,7 @@ def mutate(s, room, body, wall):
                 require(not any(r['post']==post for r in s['logs']),'请选择未完成的班次。')
                 s['offset']=bounds(s['base'],post)[0]-wall
         now=wall+s['offset']
-    event(s,LABELS[name],now,pid,post)
+    event(s,LABELS[name],now,pid,post,channel)
     validate(s)
 
 def expire(s,now):
@@ -124,7 +124,7 @@ def setup():
 class Conflict(ValueError):
     pass
 
-def request(room, body=None, at=None):
+def request(room, body=None, at=None, *, phone=False):
     require(room in ('demo','system'),'无效时钟。')
     c=sqlite3.connect(DB, timeout=5)
     try:
@@ -137,7 +137,7 @@ def request(room, body=None, at=None):
             require(isinstance(body,dict),'请求格式不正确。')
             if rev!=body.get('rev'):
                 raise Conflict('另一页已更新，已刷新，请核对后再操作。')
-            mutate(s,room,body,wall)
+            mutate(s,room,body,wall,"mobile" if phone else "desktop")
             expire(s,wall+s['offset'])
             changed=True
         if changed:

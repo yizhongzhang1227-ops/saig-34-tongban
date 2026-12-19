@@ -96,8 +96,8 @@ function staffList() {
  ${state.staff.map((p) => `<button data-act="edit:${p.id}" class="person"><span class="avatar">${p.name[1]}</span><span><strong>${p.name}　${state.plan.filter((v) => v === p.id).length}/${p.limit} 班</strong><small>${p.available.length} 段可用 · 培训 ${p.passed.length}/2</small></span>${icon("ChevronRight", 18)}</button>`).join("")}</div></section>`;
 }
 function audit() {
-  return `<section class="card">${head("本周期操作记录", "History", pill("SQLite · 版本 " + state.rev))}<p>按保存顺序显示最近 150 项。演练允许跳转到未完成的班次，时间可能不连续。</p>
- ${state.events.map((e) => `<div class="between diff"><span>${fmt(e.at)}　·　${e.id ? names(e.id) : "全店"}</span><strong>${e.name}</strong><span>${e.post != null ? date(start(e.post)) + " " + range(e.post) + " " + job(e.post) : ""}</span></div>`).join("") || "<p>还没有操作记录。</p>"}</section>`;
+  return `<section class="card">${head("本周期操作记录", "History", pill("SQLite · 版本 " + state.rev))}<p>按保存顺序显示最近 150 项。端口标记区分手机和电脑操作，不保存设备标识。演练时间可跳转。</p>
+ ${state.events.map((e) => `<div class="between diff"><span>${fmt(e.at)}　·　${e.id ? names(e.id) : "全店"}</span><strong>${e.name}　${pill(({mobile:"手机端",desktop:"电脑端",system:"系统"})[e.channel]||"旧记录")}</strong><span>${e.post != null ? date(start(e.post)) + " " + range(e.post) + " " + job(e.post) : ""}</span></div>`).join("") || "<p>还没有操作记录。</p>"}</section>`;
 }
 function adminAction(k, v) {
   const n = Number(v);

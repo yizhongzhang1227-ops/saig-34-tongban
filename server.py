@@ -156,7 +156,7 @@ class App(BaseHTTPRequestHandler):
                     if body is not None:
                         mobile.restrict(body,uid)
                 try:
-                    data=service.request(room,body)
+                    data=service.request(room,body,phone=self.phone)
                 except service.Conflict:
                     raise
                 except ValueError as e:
