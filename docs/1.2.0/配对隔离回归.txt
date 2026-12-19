@@ -1,0 +1,4 @@
+PASS QR -> private mobile site, no secret or fragment
+PASS code replay denied, different browser denied, admin closed
+PASS delayed 401 from an expired session does not invalidate new pairing
+PASS explicit logout

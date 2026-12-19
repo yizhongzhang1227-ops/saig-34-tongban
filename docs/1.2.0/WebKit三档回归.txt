@@ -1,0 +1,68 @@
+2026-12-19T16:57:16
+revision 955833c dirty False macOS WKWebView hidden 440
+version 1.2.0 model disabled; private IPv4 LAN; production app; isolated DB
+Phone-width 440 initial DOM focus true
+PASS Pair overflow=0
+PASS Large pair overflow=0
+PASS short code blocked; DOM focus true insertText
+PASS focus button, selection restore, composition guarded, keyboard route after blur
+PASS Keypad overflow=0
+PASS pair page keypad
+PASS desktop live count and cleared code
+PASS Mobile reload, dark + large overflow=0
+PASS Availability overflow=0
+PASS employee availability edited and retained after reload
+PASS Training reload overflow=0
+PASS phone completed training; desktop refreshed
+PASS phone clock-in, desktop pause, phone refreshed
+PASS Pause overflow=0
+PASS phone resume + finish, desktop approval, phone refreshed
+PASS Approved overflow=0
+PASS revoked, mobile returned to pairing, normalization
+PASS all
+Isolated process stopped
+revision 955833c dirty False macOS WKWebView hidden 390
+version 1.2.0 model disabled; private IPv4 LAN; production app; isolated DB
+Phone-width 390 initial DOM focus true
+PASS Pair overflow=0
+PASS Large pair overflow=0
+PASS short code blocked; DOM focus true insertText
+PASS focus button, selection restore, composition guarded, keyboard route after blur
+PASS Keypad overflow=0
+PASS pair page keypad
+PASS desktop live count and cleared code
+PASS Mobile reload, dark + large overflow=0
+PASS Availability overflow=0
+PASS employee availability edited and retained after reload
+PASS Training reload overflow=0
+PASS phone completed training; desktop refreshed
+PASS phone clock-in, desktop pause, phone refreshed
+PASS Pause overflow=0
+PASS phone resume + finish, desktop approval, phone refreshed
+PASS Approved overflow=0
+PASS revoked, mobile returned to pairing, normalization
+PASS all
+Isolated process stopped
+revision 955833c dirty False macOS WKWebView hidden 320
+version 1.2.0 model disabled; private IPv4 LAN; production app; isolated DB
+Phone-width 320 initial DOM focus true
+PASS Pair overflow=0
+PASS Large pair overflow=0
+PASS short code blocked; DOM focus true insertText
+PASS focus button, selection restore, composition guarded, keyboard route after blur
+PASS Keypad overflow=0
+PASS pair page keypad
+PASS desktop live count and cleared code
+PASS Mobile reload, dark + large overflow=0
+PASS Availability overflow=0
+PASS employee availability edited and retained after reload
+PASS Training reload overflow=0
+PASS phone completed training; desktop refreshed
+PASS phone clock-in, desktop pause, phone refreshed
+PASS Pause overflow=0
+PASS phone resume + finish, desktop approval, phone refreshed
+PASS Approved overflow=0
+PASS revoked, mobile returned to pairing, normalization
+PASS all
+Isolated process stopped
+complete: [True, True, True]
