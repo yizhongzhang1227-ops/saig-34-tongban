@@ -93,11 +93,12 @@ class _Flow:
                 v = u
 
 
-def plan(staff, locked=None):
+def plan(staff, locked=None, previous=None):
     """返回 70 个岗位的员工编号或 None。岗位 = 日序号 × 10 + 时段 × 2 + 岗位序号。
 
     locked 映射中的 None 保留空缺。先最大化覆盖数，再最小化含锁定班次的
-    员工班数平方和。接待和出品共用可用时段，员工每日最多一班。
+    员工班数平方和。若传入 previous，同样均衡时先保留员工原时段，再保留
+    原岗位。接待和出品共用可用时段，员工每日最多一班。
     """
     people = {p["id"]: p for p in staff}
     if len(people) != len(staff):
@@ -135,12 +136,17 @@ def plan(staff, locked=None):
         windows[w] = flow.node()
         flow.add(windows[w], sink, len(jobs))
 
+    previous = previous or {}
+    # 每个低优先级指标至多损失 70，进位基数 71 可保证高优先级绝不被抵消。
+    base = len(result) + 1
+    scale = base ** 2 if previous else 1
+    old_windows = {(job // POSTS, pid) for job, pid in previous.items() if pid is not None}
     picks = []
     for pid in sorted(people):
         person = flow.node()
         # 第 k+1 班的增量成本为 (k+1)²-k²，优先照顾班次较少的员工。
         for k in range(counts[pid], people[pid]["limit"]):
-            flow.add(source, person, cost=2 * k + 1)
+            flow.add(source, person, cost=(2 * k + 1) * scale)
         days = {}
         for w in sorted(allowed[pid]):
             day = w // WINDOWS
@@ -149,10 +155,26 @@ def plan(staff, locked=None):
             if day not in days:
                 days[day] = flow.node()
                 flow.add(person, days[day])
-            picks.append((pid, w, flow.add(days[day], windows[w])))
+            same = next((job for job in free[w] if previous.get(job) == pid), None)
+            cost = 0
+            if previous:
+                if (w, pid) not in old_windows:
+                    cost += base
+                if same is None:
+                    cost += 1
+            picks.append((pid, w, same, flow.add(days[day], windows[w], cost=cost)))
 
     flow.solve(source, sink)
-    for pid, w, edge in picks:
-        if edge.capacity == 0:
-            result[free[w].pop(0)] = pid
+    # 同一时段内，优先分配能原岗保留的人，避免新排入的员工占用该岗。
+    pending = []
+    for pid, w, same, edge in picks:
+        if edge.capacity:
+            continue
+        if same is None:
+            pending.append((pid, w))
+        else:
+            result[same] = pid
+            free[w].remove(same)
+    for pid, w in pending:
+        result[free[w].pop(0)] = pid
     return result
