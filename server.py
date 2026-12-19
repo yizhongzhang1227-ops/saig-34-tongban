@@ -134,16 +134,16 @@ class App(BaseHTTPRequestHandler):
                 return self.send(200,dict(name='tongban34',version=VERSION,offline=bool(recognize),
                                           phone=address,assistant=advisor.available()))
             if route=='/api/devices':
-                info=dict(url=address,count=mobile.store.count())
-                if body is not None:
-                    with mobile.gate:
+                info=dict(url=address)
+                with mobile.gate:
+                    if body is not None:
                         if body.get('action')=='issue' and address:
                             info['code']=mobile.store.issue(body.get('id'),room)
                         elif body.get('action')=='revoke':
                             mobile.store.revoke()
-                            info['count']=0
                         else:
                             raise ValueError()
+                    info.update(mobile.store.status())
                 return self.send(200,info)
 
         if route=='/api/guide' and body is not None:

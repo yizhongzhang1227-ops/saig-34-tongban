@@ -37,7 +37,8 @@ class Pairing:
             old = int(self._pending[0]) if self._pending else 100_000_000
             n = secrets.randbelow(99_999_999 if self._pending else 100_000_000)
             code = f'{n + (n >= old):08d}'
-            self._pending = code, now + self.CODE_TTL, (uid, room)
+            # 公开状态仅携带独立随机标记。不同标签页可以据此判断旧码是否已被换掉。
+            self._pending = code, now + self.CODE_TTL, (uid, room), secrets.token_hex(12)
             return code
 
     def redeem(self, code, ip):
@@ -83,9 +84,13 @@ class Pairing:
             self._failed.clear()
 
     def count(self):
+        return self.status()['count']
+
+    def status(self):
         with self._lock:
             self._prune()
-            return len(self._sessions)
+            return dict(count=len(self._sessions),
+                        pendingId=self._pending[3] if self._pending else None)
 
 
 _PRIVATE = tuple(map(IPv4Network, ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')))

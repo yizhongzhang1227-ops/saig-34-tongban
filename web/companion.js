@@ -115,15 +115,86 @@ async function devices() {
     <div class="qrBlock"><canvas id="pairQr" role="img" aria-label="手机入口二维码"></canvas><a id="lanAddress" target="_blank" rel="noreferrer"></a></div>
     <div class="pairMeta"><b>${me().name} · ${demo ? "演练时间" : "系统时间"}</b>${pill("只开放本人工作台")}</div>
     <div id="pairSecret" role="status"></div><div class="row">${btn("issue", "生成配对码", "Laptop", "primary")}${btn("revoke", "撤销全部配对", "X", "line")}</div>
-    <p><span id="connections"></span> · 码限用一次，5 分钟内有效。会话 2 小时后失效。</p>
+    <p><span id="connections" role="status"></span> · 码限用一次，5 分钟内有效。会话 2 小时后失效。</p>
     <small>二维码只含网址。仅在可信同网演示，HTTP 未加密。管理、全店快进和切换身份仅在电脑上使用。</small>`;
     renderQR($("#pairQr"), data.url);
     $("#lanAddress").textContent = data.url;
     $("#lanAddress").href = data.url;
-    $("#connections").textContent = "已配对 " + data.count + " 台";
+    watchDevices(box, data);
   } catch {
     box.textContent = "暂时无法读取手机入口，请确认本机服务已更新并启动。";
   }
+}
+function watchDevices(box, initial) {
+  const secret = box.querySelector("#pairSecret");
+  const issue = box.querySelector('[data-act="issue"]');
+  const count = box.querySelector("#connections");
+  const visible = () => panel.open && box.isConnected;
+  let marker,
+    deadline,
+    previous = initial.count,
+    polling = false,
+    serial = 0;
+  function clearCode() {
+    secret.textContent = "";
+    issue.textContent = "生成配对码";
+  }
+  function refresh(data) {
+    // 旧版服务只返回台数，按新增会话与本地有效期判断。
+    const changed =
+      marker && "pendingId" in data
+        ? marker !== data.pendingId
+        : data.count > previous;
+    if (secret.textContent && (changed || Date.now() >= deadline)) clearCode();
+    previous = data.count;
+    const label = "已配对 " + data.count + " 台";
+    if (count.textContent !== label) count.textContent = label;
+  }
+  refresh(initial);
+  box.issueCode = async () => {
+    if (issue.disabled || !visible()) return;
+    issue.disabled = true;
+    serial++;
+    clearCode();
+    deadline = Date.now() + 300000;
+    try {
+      const data = await postJson("/api/devices?room=" + room, {
+        action: "issue",
+        id: user,
+      });
+      if (!visible()) return;
+      refresh(data);
+      marker = data.pendingId;
+      secret.textContent = data.code;
+      issue.textContent = "换一个码";
+    } catch {
+      if (visible()) notify("暂时无法生成配对码，请稍后重试。");
+    } finally {
+      issue.disabled = false;
+    }
+  };
+  const timer = setInterval(async () => {
+    if (!visible()) return clearInterval(timer);
+    if (secret.textContent && Date.now() >= deadline) clearCode();
+    if (polling || issue.disabled) return;
+    polling = true;
+    const at = serial;
+    try {
+      const res = await requestAPI("/api/devices", {
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      // 发码之前开始的查询不能清除新码。
+      if (visible() && at === serial) refresh(data);
+    } catch {
+      if (visible() && at === serial && count.textContent !== "正在重连…")
+        count.textContent = "正在重连…";
+    } finally {
+      polling = false;
+    }
+  }, 2000);
+  panel.addEventListener("close", () => clearInterval(timer), { once: true });
 }
 async function pairAction(key) {
   if (key === "devices") return devices();
@@ -147,21 +218,15 @@ async function pairAction(key) {
       "确认撤销",
       "revokeNow",
     );
-  if (key === "issue" || key === "revokeNow") {
+  if (key === "issue") return $("#deviceBox")?.issueCode?.();
+  if (key === "revokeNow") {
     try {
-      const data = await postJson("/api/devices?room=" + room, {
-        action: key === "issue" ? "issue" : "revoke",
+      await postJson("/api/devices?room=" + room, {
+        action: "revoke",
         id: user,
       });
-      if (key === "revokeNow") {
-        panel.close();
-        return notify("已撤销全部手机配对。");
-      }
-      if ($("#pairSecret") && panel.open) {
-        $("#pairSecret").textContent = data.code;
-        $('[data-act="issue"]').textContent = "换一个码";
-        $("#connections").textContent = "已配对 " + data.count + " 台";
-      }
+      panel.close();
+      return notify("已撤销全部手机配对。");
     } catch {
       notify("暂时无法更新配对，请稍后重试。");
     }

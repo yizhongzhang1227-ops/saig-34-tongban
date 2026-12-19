@@ -52,6 +52,32 @@ class PairingTests(unittest.TestCase):
         self.assertIsNone(self.store.auth(token))
         self.assertEqual(self.store.count(), 0)
 
+    def test_public_status_only_tracks_pending_marker_and_count(self):
+        idle = {'count': 0, 'pendingId': None}
+        self.assertEqual(self.store.status(), idle)
+        self.store.issue(1, 'demo')
+        first = self.store.status()
+        self.assertEqual(set(first), set(idle))
+        self.assertRegex(first['pendingId'], r'^[a-f0-9]{24}$')
+        self.assertEqual(self.store.status(), first)
+        code = self.store.issue(1, 'demo')
+        second = self.store.status()
+        self.assertNotEqual(first['pendingId'], second['pendingId'])
+        self.assertNotIn(code, second.values())
+        with self.assertRaises(ValueError):
+            self.store.redeem('invalid', self.peer)
+        self.assertEqual(self.store.status(), second)
+        token = self.store.redeem(code, self.peer)
+        self.assertEqual(self.store.status(), dict(count=1, pendingId=None))
+        self.store.logout(token)
+        self.assertEqual(self.store.status(), idle)
+        self.store.issue(3, 'system')
+        self.now += 300
+        self.assertEqual(self.store.status(), idle)
+        self.store.issue(3, 'system')
+        self.store.revoke()
+        self.assertEqual(self.store.status(), idle)
+
     def test_logout_and_revoke(self):
         a, b = [self.store.redeem(self.store.issue(uid, 'demo'), self.peer)
                 for uid in (1, 2)]
