@@ -66,15 +66,22 @@ function showPairForm(message = "") {
   main.innerHTML = `<section class="join card">
     <div class="joinArt"><img src="/cafe.svg" alt=""></div>
     <div class="joinContent">${pill("员工端 · 本地网络")}<h1>连接咖啡厅</h1>
-    <p>在电脑上选好员工，点「手机扫码」生成一次性配对码。</p>
-    <form id="pairForm"><label for="pairNumber">8 位配对码</label>
-    <input id="pairNumber" inputmode="numeric" autocomplete="off" maxlength="8" required pattern="[0-9]{8}" placeholder="输入电脑显示的数字">
+    <p id="pairHelp">在电脑上选好员工，点「手机扫码」生成一次性配对码。</p>
+    <form id="pairForm" novalidate><label for="pairNumber">8 位配对码</label>
+    <input id="pairNumber" aria-describedby="pairHelp joinError" enterkeyhint="go" inputmode="numeric" autocomplete="off" maxlength="8" required pattern="[0-9]{8}" placeholder="输入电脑显示的数字">
     <button class="primary" type="submit">${icon("Laptop")}配对并进入</button></form>
     <p id="joinError" role="alert"></p><small>只在可信的同一 Wi-Fi 下使用。此演示通过局域网 HTTP 连接，请勿输入真实个人信息。</small></div></section>`;
   $("#joinError").textContent = message;
+  const number = $("#pairNumber");
+  number.focus({ preventScroll: true });
   $("#pairForm").onsubmit = async (e) => {
     e.preventDefault();
     if (connecting) return;
+    if (!/^[0-9]{8}$/.test(number.value)) {
+      $("#joinError").textContent = "请输入完整的 8 位数字。已输入 " + number.value.length + " 个字符。";
+      number.focus();
+      return;
+    }
     connecting = true;
     try {
       const data = await postJson("/api/pair", {
