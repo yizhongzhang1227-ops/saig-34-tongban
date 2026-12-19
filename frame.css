@@ -15,3 +15,6 @@ small{margin-top:13px;color:#697369}progress{accent-color:var(--bar);height:6px;
 #retry{margin-top:14px;color:white;background:var(--bar);padding:9px 22px}
 [hidden]{display:none!important}
 @media(max-width:750px){#hint{display:none}.brief{display:inline}.bar{gap:10px;padding:1px 10px;font-size:11px}.bar button{padding:6px 8px}}
+
+/* engine-ratio */
+@media(max-width:475px){#engine{display:none}}
