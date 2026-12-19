@@ -177,3 +177,22 @@ th:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
 }
 @media(max-width:410px){.hero img{width:46%}.hero h2{font-size:1.72rem}.hero p{font-size:.86rem}.hero{min-height:237px}.big .hero h2{font-size:1.48rem}.stats .tile{display:none}.stats .card{padding:10px}.step{gap:8px}.people button svg{display:none}.tools button{padding:4px}.big .step{gap:6px}.big .slotGrid{font-size:.67rem}.big .stats strong{font-size:1rem}}
 @media(forced-colors:active){button,.button,.slotGrid input:checked+span{border:1px solid ButtonText}.slotGrid input:not(:checked)+span svg{display:none}nav a[aria-current],.chosen{outline:2px solid Highlight}.hero img{display:none}.slotGrid input:checked+span{outline:2px solid Highlight}}
+@media(min-width:1061px) and (max-width:1410px){
+ .big .top{flex-wrap:wrap;padding:10px 0;gap:10px}
+ .big nav{order:4;width:100%}.big nav a{flex:1}
+ .big .dashboard{grid-template-columns:minmax(0,1.5fr) minmax(385px,1fr)}
+ .big .hero img{width:42%}
+}
+@media(min-width:901px) and (max-width:1200px){
+ .hero.running img{display:none}
+}
+@media(min-width:671px) and (max-width:860px){
+ .big nav a{font-size:.82rem;white-space:normal}
+ .big .hero.running img{display:none}
+}
+.big .hero.running img{display:none}
+@media(max-width:350px){
+ .brand{font-size:1.1rem}.brand img{width:29px;height:29px}.tools button{font-size:.77rem}.big .tools button{font-size:.76rem}
+ .hero img{width:41%}.hero p{font-size:.8rem}.step{flex-wrap:wrap}.step:after{display:none}
+ .big .hero h2{font-size:1.3rem}
+}
