@@ -1,5 +1,7 @@
 # 同班 1.2.0
 
+**[第 34 题评审材料](review/README.md)　·　[1 分 53 秒新版演示](https://raw.githubusercontent.com/yizhongzhang1227-ops/saig-34-tongban/main/review/SAIG-34-demo.mp4)**
+
 SAIG 2026 · T06 #34 助残机器人咖啡厅远程上岗排班
 数命 SPU 社区 ｜ 2026-12-19 ｜ 正式程序 `955833c` ｜ 本机版
 
