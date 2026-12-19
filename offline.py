@@ -33,7 +33,9 @@ def tokens(text):
     return ' '.join(parts)
 
 COMMANDS = '我的班次 去培训 选择第一项 选择第二项 开始上岗 暂停计时 继续计时 结束上岗 确认结束 查看结算 打开大字 关闭大字 朗读本页 排班管理'.split()
-GRAMMAR = json.dumps([tokens(t) for t in COMMANDS] + ['[unk]'], ensure_ascii=False).encode()
+# 让否定与近音词也能解码，再按完整白名单过滤，避免把「确认接收」误作「确认结束」。
+REJECT = '不要 不想 不能 取消 算了 不 确认接收 确认接受 我不想 我要 离开'.split()
+GRAMMAR = json.dumps([tokens(t) for t in COMMANDS + REJECT] + ['[unk]'], ensure_ascii=False).encode()
 
 def recognize(pcm):
     """输入 16 kHz 单声道 s16le 裸字节，不落盘。"""
@@ -45,6 +47,7 @@ def recognize(pcm):
     try:
         if accept(rec, pcm, len(pcm)) < 0:
             raise RuntimeError('无法识别')
-        return json.loads(result(rec)).get('text', '').replace(' ', '')
+        text = json.loads(result(rec)).get('text', '').replace(' ', '')
+        return text if text in COMMANDS else ''
     finally:
         free(rec)
