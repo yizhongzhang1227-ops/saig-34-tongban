@@ -1,6 +1,6 @@
 """Desktop loopback and independently paired LAN endpoint."""
 import argparse
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer as _HTTPServer
 import json
 import mimetypes
 import os
@@ -23,6 +23,10 @@ if os.environ.get('TONGBAN_SPEECH') or (ROOT/'models/vosk/libvosk.dyld').is_file
         from offline import recognize
     except (OSError, RuntimeError, AttributeError):
         print('本机语音模块未能启动。可改用浏览器语音或键入指令。')
+
+class ThreadingHTTPServer(_HTTPServer):
+    # A cold browser opens several asset connections at once on each origin.
+    request_queue_size=64
 
 class App(BaseHTTPRequestHandler):
     timeout = 12
