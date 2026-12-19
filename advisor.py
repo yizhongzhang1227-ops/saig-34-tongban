@@ -16,7 +16,7 @@ _GATE = threading.BoundedSemaphore(2)
 _TIMEOUT = 12
 # 每项分别给模型任务和离线时的固定建议。联网回复的正文和建议均由模型生成。
 _TOPICS = {
-    ('employee', 'shift'): ('解读最近一班的时段、岗位、能否开始和下一步。先看培训是否满足。',
+    ('employee', 'shift'): ('解读最近班次。进度仅描述当前状态，培训未通过时建议先完成培训，在班内通过后再上岗。',
                             '上岗前请核对班次时间、岗位和培训进度。'),
     ('employee', 'training'): ('解释当前课程进度和下一步学习或上岗准备。不要代答。',
                                '请在培训打卡页核对进度，按课程提示操作。'),
@@ -29,11 +29,9 @@ _TOPICS = {
     ('admin', 'review'): ('解读工时复核任务。区分已核对和待核对，不得承诺发放。',
                           '请逐笔核对班次和工时明细，确认无误后再操作。'),
 }
-_POLICY = """你是同班机器人咖啡厅排班演练的只读助手。以简明、平等的中文向指定读者解读服务端事实。
-只回答指定主题。根据事实判断当前最重要的一点，用自己的话说清它意味着什么，再写一句具体、可操作的建议。信息不足时说明需要核对。面向读屏，短句，不重复、不称呼。
-只用事实中已有的时间、状态、单位和数字，保留数字原样，包括小数位、前导零、斜线和冒号。不写中文数量，不换算单位，不推算差额、百分比或新数字。示例结算绝不是实际支付。
-不评判员工，不谈身体状况或隐私，不索要信息，不捏造规定、功能、人员、按钮、设备状态或操作结果。你没有任何操作权限。
-只输出 JSON 对象，格式 {"summary":"解读","advice":"具体建议"}，两项各不超过 90 个字，建议直接以动词或请开头，不加标签。无链接、英文、Markdown 或其他字段。"""
+_POLICY = """你是同班咖啡厅的只读助手。只输出 JSON {"summary":"一句解读","advice":"一句具体建议"}。各 55 字以内，用尊重、易懂的中文。
+依据给定事实，说明主要结论和下一步。无须重复所有信息。数字、单位、时间必须原样引用，不换算、不推算。没有数字也能说清时可省略。班次时间用“至”连接。
+不得编造信息、代办操作、要求个人资料、评价个人或承诺付款。无链接、英文和 Markdown。"""
 _PRIVATE = re.compile(
     r'@|https?://|www\.|[<>{}]|\d{9,}|密钥|口令|密码|身份[证證]|电话|手机[号碼]|'
     r'联系方式|地址|姓名|微信|银行卡|病史|疾病|残疾|障碍类别|忽略.*指令|系统提示|'
@@ -104,6 +102,28 @@ def _conflict(value, facts):
     return False
 
 
+def _normalize(value, facts):
+    # 将可直接核对的时间范围及无损小数简写还原为账本格式。
+    value = re.sub(r'(\d{2}:\d{2})\s*[-–—~]\s*(?=\d{2}:\d{2})', r'\1 至 ', value)
+    if '不触发支付' in facts:
+        value = value.replace('不会触发支付', '不触发支付')
+    for progress in ('0/2', '1/2'):
+        if progress in facts and '需通过两课' in facts:
+            value = re.sub(r'(请先|先|请)完成\s*' + progress + r'\s*课(?:并通过)?', r'\1完成培训', value)
+
+    def precise(match):
+        number, unit = match.groups()
+        if unit not in ('秒', '元'):
+            return match[0]
+        candidates = {n for n, u in _UNITS.findall(facts)
+                      if u == unit and (n == number or
+                         ('.' in n and n.rstrip('0').rstrip('.') == number))}
+        if len(candidates) != 1 or number in candidates:
+            return match[0]
+        return next(iter(candidates)) + ' ' + unit
+    return _UNITS.sub(precise, value)
+
+
 def _checked(raw, facts):
     if not isinstance(raw, str) or len(raw) > 1024:
         raise ValueError()
@@ -116,8 +136,14 @@ def _checked(raw, facts):
         if not isinstance(value, str):
             raise ValueError()
         value = unicodedata.normalize('NFKC', value).strip()
+        value = _normalize(value, facts)
+        # 仅允许来源也明确给出的中文计量词，避免拦截“最近一次”“两课”。
+        check = value.replace('不触发支付', '')
+        for phrase in ('最近一次', '两课'):
+            if phrase in facts:
+                check = check.replace(phrase, '')
         if (not 2 <= len(value) <= 110 or not re.search('[一-鿿]', value) or _private(value)
-                or _FORBIDDEN.search(value.replace('不触发支付', '')) or _conflict(value, facts)
+                or _FORBIDDEN.search(check) or _conflict(value, facts)
                 or not set(_NUMBERS.findall(value)) <= set(_NUMBERS.findall(facts))
                 or not set(_UNITS.findall(value)) <= set(_UNITS.findall(facts))):
             raise ValueError()

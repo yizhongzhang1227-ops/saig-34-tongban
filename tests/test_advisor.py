@@ -124,3 +124,33 @@ class TestAdvisor(unittest.TestCase):
                 self.local(value)
                 self.assertIn('正忙', value['reason'])
         self.run_bridge.assert_not_called()
+
+    def test_verbatim_source_phrases_and_time_range(self):
+        facts = SHIFT + '需通过两课后才能上岗。'
+        text = advisor._checked(response('12月19日 09:00-11:00，需先通过两课。'), facts)
+        self.assertIn('12月19日 09:00 至 11:00', text)
+        text = advisor._checked(response('最近一次排班变动 2 岗。'), COVERAGE + '最近一次排班变动 2 岗。')
+        self.assertIn('最近一次', text)
+        with self.assertRaises(ValueError):
+            advisor._checked(response('需要通过两课。'), COVERAGE)
+        with self.assertRaises(ValueError):
+            advisor._checked(response('时段 09:00-12:00。'), SHIFT)
+
+    def test_exact_decimal_abbreviations_only(self):
+        facts = '计入 0.000 秒，示例时薪 36 元，已结算 18.10 元。'
+        text = advisor._checked(response('计入 0 秒，已结算 18.1 元。'), facts)
+        self.assertIn('0.000 秒', text)
+        self.assertIn('18.10 元', text)
+        for bad in ['计入 0 元。', '计入 0.1 秒。', '已结算 18 元。', '计入 -0 秒。']:
+            with self.assertRaises(ValueError):
+                advisor._checked(response(bad), facts)
+
+    def test_replay_review_and_shift(self):
+        facts = '已结束 0 班，待核对 0 笔，尚未结束 0 班。每班先合计有效工作区间，剔除休息，再四舍五入到分。复核只记录状态，不触发支付。'
+        raw = response('本次复核里，已结束的0班、待核对的0笔、尚未结束的0班；目前没有需要处理的事项，复核只记录状态，不会触发支付。',
+                       '之后有班次结束时，请按每班先合计有效工作区间、剔除休息并四舍五入到分来核对；复核只记录状态，不触发支付。')
+        self.assertIn('不触发支付', advisor._checked(raw, facts))
+        with self.assertRaises(ValueError):
+            advisor._checked(response('复核会触发支付。'), facts)
+        advice = response('尚未上岗。', '先完成0/2课并通过，通过后再上岗。')
+        self.assertIn('先完成培训', advisor._checked(advice, SHIFT + '需通过两课后才能上岗。'))
